@@ -1,0 +1,10 @@
+{
+  "group": "text",
+  "interval": "split-conformal (val)",
+  "params": {
+    "alpha": 1000
+  },
+  "n_features": 768,
+  "conformal_q_log": 2.006793388474062,
+  "text_method": "all-mpnet-base-v2"
+}

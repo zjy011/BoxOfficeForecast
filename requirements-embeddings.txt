@@ -1,0 +1,4 @@
+# Only needed to compute sentence embeddings for films that are not in data/raw/text_embedding_cache_mpnet.npz
+# (the cache covers every film in the dataset). The first run downloads the model from huggingface.co.
+-r requirements.txt
+sentence-transformers    # all-mpnet-base-v2 embeddings (installs torch)

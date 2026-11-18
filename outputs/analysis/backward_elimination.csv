@@ -1,0 +1,4 @@
+step,removed,n_groups,cv_RMSLE
+0,,19,0.9931731049988111
+1,company_onehot,18,0.9921832607352769
+2,hist_director,17,0.9920126978244578

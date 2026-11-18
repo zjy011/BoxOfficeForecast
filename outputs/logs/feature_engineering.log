@@ -1,0 +1,26 @@
+raw splits: {'train': (9365, 33), 'val': (2007, 33), 'test': (2007, 33)}
+101 candidate features in 19 groups: budget (2), runtime (1), year (1), season (5), weekday (1), genres (20), language (12), country (2), company_count (1), company_onehot (30), homepage (1), text_simple (4), collection (1), cast_crew_counts (5), hist_director (3), hist_cast (3), hist_company (3), hist_collection (3), hist_writer (3)
+
+Leakage perturbation test:
+    cutoff  n_perturbed  n_checked  features_unchanged  later_features_changed
+2003-01-17         9513       4014                True                    True
+2009-04-05         7411       6188                True                    True
+2014-05-09         5237       8364                True                    True
+2018-12-25         3075      10538                True                    True
+2024-11-20          914      12712                True                    True
+Leakage checks passed
+
+Share of films with a non-missing history feature:
+                      train    val   test
+hist_director_mean    55.5%  57.2%  54.5%
+hist_director_max     55.5%  57.2%  54.5%
+hist_cast_mean        81.3%  83.8%  80.9%
+hist_cast_max         81.3%  83.8%  80.9%
+hist_company_mean     85.0%  86.9%  86.6%
+hist_company_max      85.0%  86.9%  86.6%
+hist_collection_mean  10.8%  15.5%  16.1%
+hist_collection_max   10.8%  15.5%  16.1%
+hist_writer_mean      58.7%  64.7%  61.0%
+hist_writer_max       58.7%  64.7%  61.0%
+
+saved to data/features

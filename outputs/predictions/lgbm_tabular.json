@@ -1,0 +1,14 @@
+{
+  "group": "tabular",
+  "interval": "split-conformal (val)",
+  "params": {
+    "num_leaves": 63,
+    "min_child_samples": 10,
+    "learning_rate": 0.01,
+    "subsample": 0.6,
+    "colsample_bytree": 0.5,
+    "n_estimators": 1200
+  },
+  "n_features": 68,
+  "conformal_q_log": 1.2252243123007833
+}

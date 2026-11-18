@@ -1,0 +1,46 @@
+{
+  "n_input": 40759,
+  "snapshot_dates": [
+    "2026-11-17"
+  ],
+  "drop_missing_release_date": 65,
+  "drop_released_before_1980": 0,
+  "drop_status_not_released": 8,
+  "drop_revenue_lt_1000000": 27154,
+  "drop_released_within_180d_of_snapshot": 153,
+  "drop_duplicate_imdb_id": 0,
+  "drop_duplicate_tmdb_id": 0,
+  "drop_duplicate_title_date": 0,
+  "budget_lt_1000_set_missing": 4115,
+  "runtime_le_0_set_missing": 111,
+  "n_output": 13379,
+  "config": {
+    "MIN_REVENUE": 1000000,
+    "INFLATION": true,
+    "CPI_REF": "2026-10-01",
+    "RUN": ""
+  },
+  "splits": {
+    "train": {
+      "n": 9365,
+      "date_min": "1980-01-08",
+      "date_max": "2016-07-21",
+      "revenue_median": 14250000.0,
+      "budget_missing_rate": 0.2574
+    },
+    "val": {
+      "n": 2007,
+      "date_min": "2016-07-21",
+      "date_max": "2021-08-12",
+      "revenue_median": 9400000.0,
+      "budget_missing_rate": 0.3901
+    },
+    "test": {
+      "n": 2007,
+      "date_min": "2021-08-12",
+      "date_max": "2026-05-21",
+      "revenue_median": 9395267.0,
+      "budget_missing_rate": 0.4589
+    }
+  }
+}

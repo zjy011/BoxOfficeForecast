@@ -1,0 +1,26 @@
+item,period,n_films,value
+share revenue < $10K,1980s,726,0.01790633608815427
+share revenue < $100K,1980s,726,0.048209366391184574
+share revenue < $10K,1985s,1080,0.017592592592592594
+share revenue < $100K,1985s,1080,0.07314814814814814
+share revenue < $10K,1990s,1155,0.01471861471861472
+share revenue < $100K,1990s,1155,0.08225108225108226
+share revenue < $10K,1995s,1359,0.029433406916850625
+share revenue < $100K,1995s,1359,0.10375275938189846
+share revenue < $10K,2000s,1895,0.03007915567282322
+share revenue < $100K,2000s,1895,0.11873350923482849
+share revenue < $10K,2005s,2825,0.03752212389380531
+share revenue < $100K,2005s,2825,0.13451327433628318
+share revenue < $10K,2010s,3465,0.05512265512265512
+share revenue < $100K,2010s,3465,0.1847041847041847
+share revenue < $10K,2015s,3828,0.06556948798328109
+share revenue < $100K,2015s,3828,0.20141065830721003
+share revenue < $10K,2020s,1522,0.10709592641261498
+share revenue < $100K,2020s,1522,0.2792378449408673
+"most frequent revenue value #1: $10,000",all pre-test,17855,109.0
+"most frequent revenue value #2: $100,000",all pre-test,17855,81.0
+"most frequent revenue value #3: $1,000",all pre-test,17855,75.0
+"most frequent revenue value #4: $500,000",all pre-test,17855,61.0
+"most frequent revenue value #5: $1,000,000",all pre-test,17855,54.0
+revenue exactly equal to budget,all pre-test,17855,219.0
+"revenue exactly equal to budget, revenue < $100K",all pre-test,17855,154.0

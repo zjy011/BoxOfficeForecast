@@ -1,0 +1,88 @@
+threshold $1,000: 21006 films, 9453 CV-window films
+threshold $10,000: 19742 films, 8883 CV-window films
+threshold $100,000: 17366 films, 7815 CV-window films
+threshold $1,000,000: 13379 films, 6021 CV-window films
+
+Minimum revenue, rolling CV on common films:
+                             population  n_films  min_revenue_of_films  min_revenue  cv_RMSLE  within_2x  delta_vs_best  ci_low  ci_high  not_worse_than_best
+          common films (all thresholds)     5318             1000000.0         1000    1.4166     0.4479         0.4229  0.3900   0.4581                False
+          common films (all thresholds)     5318             1000000.0        10000    1.3174     0.4607         0.3237  0.2963   0.3525                False
+          common films (all thresholds)     5318             1000000.0       100000    1.1254     0.4985         0.1317  0.1144   0.1495                False
+          common films (all thresholds)     5318             1000000.0      1000000    0.9937     0.5378         0.0000  0.0000   0.0000                 True
+films >= $100K common to $1K/$10K/$100K     7230              100000.0         1000    1.4619     0.4219         0.1516  0.1310   0.1725                False
+films >= $100K common to $1K/$10K/$100K     7230              100000.0        10000    1.3785     0.4371         0.0682  0.0527   0.0830                False
+films >= $100K common to $1K/$10K/$100K     7230              100000.0       100000    1.3103     0.4336         0.0000  0.0000   0.0000                 True
+Decision rule -> minimum revenue $1,000,000 (configured: $1,000,000)
+
+Placeholder signs among pre-test films (minimum revenue $1K):
+                                            item       period  n_films    value
+                            share revenue < $10K        1980s      726   0.0179
+                           share revenue < $100K        1980s      726   0.0482
+                            share revenue < $10K        1985s     1080   0.0176
+                           share revenue < $100K        1985s     1080   0.0731
+                            share revenue < $10K        1990s     1155   0.0147
+                           share revenue < $100K        1990s     1155   0.0823
+                            share revenue < $10K        1995s     1359   0.0294
+                           share revenue < $100K        1995s     1359   0.1038
+                            share revenue < $10K        2000s     1895   0.0301
+                           share revenue < $100K        2000s     1895   0.1187
+                            share revenue < $10K        2005s     2825   0.0375
+                           share revenue < $100K        2005s     2825   0.1345
+                            share revenue < $10K        2010s     3465   0.0551
+                           share revenue < $100K        2010s     3465   0.1847
+                            share revenue < $10K        2015s     3828   0.0656
+                           share revenue < $100K        2015s     3828   0.2014
+                            share revenue < $10K        2020s     1522   0.1071
+                           share revenue < $100K        2020s     1522   0.2792
+         most frequent revenue value #1: $10,000 all pre-test    17855 109.0000
+        most frequent revenue value #2: $100,000 all pre-test    17855  81.0000
+          most frequent revenue value #3: $1,000 all pre-test    17855  75.0000
+        most frequent revenue value #4: $500,000 all pre-test    17855  61.0000
+      most frequent revenue value #5: $1,000,000 all pre-test    17855  54.0000
+                 revenue exactly equal to budget all pre-test    17855 219.0000
+revenue exactly equal to budget, revenue < $100K all pre-test    17855 154.0000
+
+Raw budget values among pre-test films:
+               n_films  median_revenue_nominal  median_revenue_to_budget
+budget_bucket                                                           
+0 (empty)         3182               4910083.5                       NaN
+1-9                  5               6000007.0                 2456760.0
+10-99                4               1705389.0                  116666.7
+100-999              3               1162014.0                    5330.3
+1,000-9,999          5               1000000.0                     215.1
+10,000-99,999       39               2000000.0                     100.0
+>= 100,000        8134              21506913.5                       1.9
+
+Days from release to the first digital / physical release (films with a date on or after release):
+ release    films_released  n_films  n_with_date  n_date_before_release  median_days  share_within_90d  share_within_180d  p90_days
+ digital         2010-2016     3096         1889                     67        113.0             0.454              0.627    1466.6
+ digital 2017 onward (val)     1781         1395                     65         64.5             0.597              0.792     341.3
+physical         2010-2016     3096         1854                     13        146.0             0.125              0.637     428.0
+physical 2017 onward (val)     1781         1104                      8        124.0             0.249              0.714     376.5
+
+TMDB revenue edits after release (pre-test sample):
+ cut_off_days  films_sampled  no_revenue_edit_in_540_days  with_value_by_cut_off  share_current_within_5pct  share_current_within_2x  median_abs_log_ratio  first_value_after_cut_off
+           90            300                          112                    102                      0.422                    0.804                 0.093                         86
+          180            300                          112                    144                      0.604                    0.875                 0.010                         44
+          365            300                          112                    169                      0.722                    0.899                 0.000                         19
+
+Training start year (history features always use all earlier films):
+ train_from_year  cv_RMSLE  delta_vs_1980  ci_low  ci_high
+            1980    0.9932         0.0000  0.0000   0.0000
+            1990    0.9964         0.0033 -0.0010   0.0079
+            2000    1.0000         0.0068  0.0007   0.0131
+
+Stop-rule check (every page up to 20 walked):
+  month  pages_walked  films_walked  stop_page  films_with_revenue  with_revenue_after_stop_page  with_revenue_not_in_main_crawl
+1980-03            20           398          2                  10                             0                               0
+1988-04            20           400          3                  27                             0                               0
+1993-01            20           400          3                  27                             0                               0
+1995-03            19           375          2                  20                             0                               0
+1998-08            20           400          3                  29                             0                               0
+2003-08            20           400          3                  35                             0                               0
+2005-05            20           400          4                  47                             0                               0
+2014-04            20           400          5                  68                             0                               0
+2014-10            20           400          7                 107                             0                               0
+2018-06            20           400          5                  63                             0                               0
+2020-02            20           400          5                  67                             0                               0
+2023-06            20           400          5                  68                             0                               0
