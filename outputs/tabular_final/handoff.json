@@ -1,0 +1,46 @@
+{
+  "primary_point_model": "lgbm_tabular",
+  "interval_model": "lgbm_quantile_tabular",
+  "prediction_directory": "predictions",
+  "units": "nominal USD",
+  "join_keys": [
+    "split",
+    "tmdb_id"
+  ],
+  "validation": {
+    "rows": 775,
+    "calibration_rows": 651,
+    "unavailable_for_calibration": 124,
+    "coverage_is_independent_evaluation": false
+  },
+  "test": {
+    "rows": 2007,
+    "same_movies_as_supplied_test_split": true
+  },
+  "fitting": {
+    "rows": 10366,
+    "latest_release": "2018-08-17",
+    "label_maturity_days": 180,
+    "no_refit_after_calibration": true
+  },
+  "required_artifacts": [
+    "report.md",
+    "protocol.json",
+    "selection.json",
+    "manifest.json",
+    "selected_features.json",
+    "split_membership.csv",
+    "time_audit.csv",
+    "model_comparison.csv",
+    "predictions/lgbm_tabular.csv",
+    "predictions/lgbm_tabular.json",
+    "predictions/lgbm_quantile_tabular.csv",
+    "predictions/lgbm_quantile_tabular.json",
+    "models/lgbm_tabular.joblib",
+    "verification/reproduction.json",
+    "verification/reproduction_checks.csv"
+  ],
+  "reproduction_command": "python scripts/reproduce_final.py --output-dir outputs/tabular_reproduced",
+  "full_search_command": "python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_new_search",
+  "primary_model_artifact": "models/lgbm_tabular.joblib"
+}

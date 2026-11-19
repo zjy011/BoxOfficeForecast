@@ -8,7 +8,7 @@ The project has four stages plus extension experiments:
 |---|---|---|
 | 1 | Data collection and cleaning | `data_retrieval/tmdb_crawler.py`, `data_retrieval/build_dataset.py`, `scripts/data_checks.py` |
 | 2 | Feature engineering and feature analysis | `scripts/feature_engineering.py`, `scripts/feature_analysis.py` |
-| 3 | Tabular models | `scripts/tabular_models.py` |
+| 3 | Final tabular models | `scripts/optimize_tabular.py`, `scripts/reproduce_final.py` |
 | 4 | Text features, KNN and unified evaluation | `scripts/text_and_knn.py`, `evaluate.py` |
 | Extensions | Experiments E1-E7 | `scripts/extensions.py` |
 
@@ -65,7 +65,30 @@ BoxOfficeForecast/
     └── logs/                    # console output of each pipeline step
 ```
 
+## Final tabular model handoff
+
+The selected tabular release is [outputs/tabular_final/report.md](outputs/tabular_final/report.md).
+Its primary LightGBM has test RMSLE **1.0608** and within-factor-two accuracy **48.8%**;
+the calibrated quantile model has **79.7%** test interval coverage.
+
+See [TABULAR_MODELS.md](TABULAR_MODELS.md) and
+[handoff.json](outputs/tabular_final/handoff.json) for selected configurations, prediction files,
+input versions, and the evaluation interface. The final bundle has 775 validation and 2,007 test
+predictions per model. Feature files and the existing text/evaluation workflow are unchanged.
+
+```bash
+python scripts/reproduce_final.py --jobs 4 --output-dir outputs/tabular_reproduced
+# New development search, if needed:
+python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_new_search
+```
+
+Use a new empty output directory. The reproduction command verifies the input snapshot and
+checks refitted predictions against the release. The original pipeline entry points below remain
+available for historical compatibility; they do not automatically select this final protocol.
+
 ## Setup
+
+On macOS, LightGBM requires the OpenMP runtime: `brew install libomp`.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -274,6 +297,10 @@ Feature constants (decision rule: keep the configured value unless an alternativ
 `TOP_COMPANIES` was not compared because the company one-hot group was not selected.
 
 ## Stage 3: Tabular models (`scripts/tabular_models.py`)
+
+The results in this historical section describe the legacy pipeline. Use the
+[final tabular report](outputs/tabular_final/report.md) and [handoff guide](TABULAR_MODELS.md)
+for the selected temporal/calibration protocol and current release.
 
 ### Models
 

@@ -1,0 +1,27 @@
+{
+  "group": "tabular",
+  "params": {
+    "num_leaves": 31,
+    "min_child_samples": 20,
+    "learning_rate": 0.01,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "n_estimators": 1800
+  },
+  "n_features": 101,
+  "protocol": "recent_holdout_temporal_cv_v2",
+  "n_fit": 10366,
+  "n_calibration": 651,
+  "label_lag_days": 180,
+  "fit_cutoff": "2019-02-13",
+  "calibration_label_cutoff": "2021-08-12",
+  "model_refitted_after_calibration": false,
+  "calibration_excluded_from_model_tuning": true,
+  "upstream_features": "fixed supplied feature tables/selection; not rebuilt within folds",
+  "coverage_claim": "nominal target; temporal exchangeability is not guaranteed",
+  "calibration_months": 24,
+  "cv_months": 24,
+  "val_output_scope": "recent reserved holdout; excludes final fit rows",
+  "interval": "split-conformal (val)",
+  "conformal_q_log": 1.2736686183896797
+}

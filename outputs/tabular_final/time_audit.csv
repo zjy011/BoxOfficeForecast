@@ -1,0 +1,6 @@
+boundary,n_source,n_target,source_end,target_start,same_day_or_future_source,immature_source_labels
+fit->calibration,10366,775,2018-08-17,2019-02-13,0,0
+calibration->test,651,2007,2021-02-12,2021-08-12,0,0
+CV fold 1,7388,913,2012-02-15,2012-08-19,0,0
+CV fold 2,8266,918,2014-02-18,2014-08-20,0,0
+CV fold 3,9191,959,2016-02-20,2016-08-18,0,0

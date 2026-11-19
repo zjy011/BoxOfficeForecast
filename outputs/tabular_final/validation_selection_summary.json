@@ -1,0 +1,5 @@
+{
+  "chosen_point_model_by_development_cv": "lgbm_tabular",
+  "ensemble_selected": false,
+  "no_selection_from_test": true
+}
