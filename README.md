@@ -67,7 +67,9 @@ BoxOfficeForecast/
 
 ## Final tabular model handoff
 
-The selected tabular release is [outputs/tabular_final/report.md](outputs/tabular_final/report.md).
+The [proposal-split run](outputs/tabular_proposal/report.md) follows the original 70/15/15 data assignments. Model fitting uses the original training split, and the original validation split provides disjoint tuning and calibration periods. See [TABULAR_MODELS.md](TABULAR_MODELS.md) for the prediction interface and run command.
+
+The [previous tabular release](outputs/tabular_final/report.md) used a different fitting population.
 Its primary LightGBM has test RMSLE **1.0608** and within-factor-two accuracy **48.8%**;
 the calibrated quantile model has **79.7%** test interval coverage.
 
@@ -78,7 +80,7 @@ predictions per model. Feature files and the existing text/evaluation workflow a
 
 ```bash
 python scripts/reproduce_final.py --jobs 4 --output-dir outputs/tabular_reproduced
-# New development search, if needed:
+# Train under the original split:
 python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_new_search
 ```
 

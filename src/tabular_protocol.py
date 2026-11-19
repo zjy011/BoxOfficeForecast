@@ -31,7 +31,7 @@ def _eligible(frame, cutoff, lag_days):
     return (dates < cutoff) & (dates + pd.Timedelta(days=lag_days) <= cutoff)
 
 
-def partitions(sets, lag_days=None):
+def partitions(sets, lag_days=None, *, calibration_start=None):
     lag = config.RUN_COMPLETE_DAYS if lag_days is None else lag_days
     if lag < 0:
         raise ValueError("Label lag must be nonnegative")
@@ -50,7 +50,10 @@ def partitions(sets, lag_days=None):
     fit_cutoff = sets["val"].release_date.min()
     test_cutoff = sets["test"].release_date.min()
     dev = sets["train"].loc[_eligible(sets["train"], fit_cutoff, lag)].reset_index(drop=True)
-    cal = sets["val"].loc[_eligible(sets["val"], test_cutoff, lag)].reset_index(drop=True)
+    cal_mask = _eligible(sets["val"], test_cutoff, lag)
+    if calibration_start is not None:
+        cal_mask &= sets["val"].release_date >= calibration_start
+    cal = sets["val"].loc[cal_mask].reset_index(drop=True)
     if dev.empty or cal.empty:
         raise ValueError("No eligible development/calibration rows after the label embargo")
     return dev, cal, fit_cutoff, test_cutoff, lag
@@ -107,8 +110,8 @@ def score_quantile(scores, coverage=ALPHA_HI - ALPHA_LO):
     return float(np.sort(scores)[k - 1])
 
 
-def _metadata(sets, cols, params, group, extra_meta=None):
-    dev, cal, cutoff, test_cutoff, lag = partitions(sets)
+def _metadata(sets, cols, params, group, extra_meta=None, *, calibration_start=None):
+    dev, cal, cutoff, test_cutoff, lag = partitions(sets, calibration_start=calibration_start)
     return {"group": group, "params": params, "n_features": len(cols),
             "protocol": "temporal_split_conformal_v1",
             "n_fit": len(dev), "n_calibration": len(cal), "label_lag_days": lag,
@@ -126,8 +129,8 @@ def _save_scores(name, cal, scores):
         config.ANALYSIS / f"calibration_{name}.csv", index=False)
 
 
-def run_point(name, make_model, params, sets, cols, group, extra_meta=None):
-    dev, cal, _, _, _ = partitions(sets)
+def run_point(name, make_model, params, sets, cols, group, extra_meta=None, *, calibration_start=None):
+    dev, cal, _, _, _ = partitions(sets, calibration_start=calibration_start)
     model = make_model(**params).fit(*xy(dev, cols))
     # The exact fitted object below is used for calibration AND every output prediction.
     pcal = model.predict(xy(cal, cols)[0])
@@ -139,14 +142,14 @@ def run_point(name, make_model, params, sets, cols, group, extra_meta=None):
         frame = sets[split]
         pred = model.predict(xy(frame, cols)[0])
         parts[split] = (frame, pred, pred - q, pred + q)
-    meta = _metadata(sets, cols, params, group, extra_meta)
+    meta = _metadata(sets, cols, params, group, extra_meta, calibration_start=calibration_start)
     meta.update(interval="split-conformal (val)", conformal_q_log=q)
     save_predictions(name, parts, meta)
     return parts["val"][1], parts["test"][1], model
 
 
-def run_quantile(name, make_model, params, sets, cols, group, extra_meta=None):
-    dev, cal, _, _, _ = partitions(sets)
+def run_quantile(name, make_model, params, sets, cols, group, extra_meta=None, *, calibration_start=None):
+    dev, cal, _, _, _ = partitions(sets, calibration_start=calibration_start)
     X, y = xy(dev, cols)
     models = Parallel(n_jobs=min(3, config.N_JOBS))(
         delayed(lambda a: make_model(alpha=a, **params).fit(X, y))(a)
@@ -171,7 +174,7 @@ def run_quantile(name, make_model, params, sets, cols, group, extra_meta=None):
                                  "raw_lo": to_nominal(frame, np.expm1(lo)),
                                  "raw_hi": to_nominal(frame, np.expm1(hi))}))
     pd.concat(raw).to_csv(config.ANALYSIS / f"raw_intervals_{name}.csv", index=False)
-    meta = _metadata(sets, cols, params, group, extra_meta)
+    meta = _metadata(sets, cols, params, group, extra_meta, calibration_start=calibration_start)
     meta.update(interval="CQR (val)", cqr_q_log=q, cqr_nonnegative_scores=True)
     save_predictions(name, parts, meta)
     return tuple(result)

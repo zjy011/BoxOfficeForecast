@@ -1,7 +1,21 @@
 # Tabular Model Handoff
 
-The selected release is [outputs/tabular_final/report.md](outputs/tabular_final/report.md).
-Use LightGBM as the final point model and the CQR-calibrated quantile model for interval estimates.
+## Proposal split
+
+Use [outputs/tabular_proposal/report.md](outputs/tabular_proposal/report.md) for the original chronological split of 9,365 training, 2,007 validation, and 2,007 test films. All model fitting uses eligible films from the original training split. Earlier validation films select model parameters. Later validation films calibrate prediction intervals after model selection. The 180-day revenue availability rule applies at each boundary.
+
+```bash
+python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_proposal_rerun
+```
+
+The output directory contains `protocol.json`, `split_membership.csv`, and `time_audit.csv` for the exact assignments. Prediction CSVs contain all 2,007 original validation and 2,007 original test films per model. Join on `split` and `tmdb_id`. Use validation metrics as diagnostics because that split supplies the tuning and calibration labels.
+
+For the model comparison, use `predictions/ensemble_tabular.csv` for the point model selected on the tuning subset (75% LightGBM and 25% Ridge), `predictions/lgbm_tabular.csv` for the standalone LightGBM baseline, and `predictions/lgbm_quantile_tabular.csv` for CQR intervals. Use `split == 'test'` for final scores. The `y_true`, `y_pred`, `lo`, and `hi` columns are in nominal US dollars. Match the training, tuning, and calibration roles in `split_membership.csv` when comparing additional models under this protocol.
+
+## Previous release
+
+The previous release is [outputs/tabular_final/report.md](outputs/tabular_final/report.md). It reallocates some original validation records to fitting, so use its metrics only as a comparison under a different protocol.
+That release selected LightGBM for point estimates and the CQR-calibrated quantile model for interval estimates.
 The release also includes the linear baseline, Ridge, and random forest for comparison.
 
 ## Release index
@@ -42,10 +56,10 @@ feature hashes, refits locked configurations, and compares all five models' poin
 predictions. It writes reproduction_checks.csv and reproduction.json to the new directory.
 Use a new empty output directory for each run. No API token or text-embedding download is needed.
 
-For a new parameter search, run:
+To repeat the previous protocol's parameter search, run:
 
 ```bash
-python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_new_search
+python scripts/optimize_tabular.py --recent-holdout --jobs 4 --output-dir outputs/tabular_new_search
 ```
 
 The original scripts/tabular_models.py and legacy orchestrator remain unchanged for existing

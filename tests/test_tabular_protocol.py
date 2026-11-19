@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from src import config
+from src.tabular_proposal import proposal_partitions
 from src.tabular_protocol import (date_folds, partitions, run_point, run_quantile,
                                   score_quantile, write_protocol_audit)
 
@@ -67,6 +68,25 @@ def test_same_day_and_exact_lag_boundary():
     dev, _, _, _, _ = partitions(d)
     assert 178 in set(dev.tmdb_id)   # exactly mature is allowed
     assert 179 not in set(dev.tmdb_id)
+
+
+def test_proposal_tuning_and_calibration_stay_out_of_fit(output, monkeypatch):
+    monkeypatch.setattr(config, 'RUN_COMPLETE_DAYS', 30)
+    sets = data()
+    fit, tuning, cal, _, start, cutoff, lag = proposal_partitions(sets)
+    assert set(fit.tmdb_id) <= set(sets['train'].tmdb_id)
+    assert set(tuning.tmdb_id).isdisjoint(cal.tmdb_id)
+    assert (tuning.release_date + pd.Timedelta(days=lag) <= start).all()
+    assert (cal.release_date + pd.Timedelta(days=lag) <= cutoff).all()
+
+    SpyModel.fits = []
+    run_point('proposal', SpyModel, {}, sets, ['x'], 'tabular', calibration_start=start)
+    np.testing.assert_array_equal(SpyModel.fits[0][0].ravel(), fit.x)
+    scores = pd.read_csv(output / 'analysis/calibration_proposal.csv')
+    assert scores.tmdb_id.tolist() == cal.tmdb_id.tolist()
+    predictions = pd.read_csv(output / 'predictions/proposal.csv')
+    for split in ('val', 'test'):
+        assert predictions.loc[predictions.split == split, 'tmdb_id'].tolist() == sets[split].tmdb_id.tolist()
 
 
 def test_tuning_and_membership_ignore_val_test_labels(output):
