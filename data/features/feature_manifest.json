@@ -1,0 +1,450 @@
+{
+  "feature_columns": [
+    "log_budget",
+    "budget_missing",
+    "runtime",
+    "year",
+    "month",
+    "weekday",
+    "week_of_year",
+    "quarter",
+    "is_summer",
+    "is_holiday",
+    "num_genres",
+    "genre_Action",
+    "genre_Adventure",
+    "genre_Animation",
+    "genre_Comedy",
+    "genre_Crime",
+    "genre_Documentary",
+    "genre_Drama",
+    "genre_Family",
+    "genre_Fantasy",
+    "genre_History",
+    "genre_Horror",
+    "genre_Music",
+    "genre_Mystery",
+    "genre_Romance",
+    "genre_Science_Fiction",
+    "genre_TV_Movie",
+    "genre_Thriller",
+    "genre_War",
+    "genre_Western",
+    "lang_en",
+    "lang_ja",
+    "lang_fr",
+    "lang_hi",
+    "lang_es",
+    "lang_zh",
+    "lang_cn",
+    "lang_it",
+    "lang_ru",
+    "lang_de",
+    "num_spoken_languages",
+    "spoken_english",
+    "num_countries",
+    "usa_produced",
+    "num_companies",
+    "comp_Universal_Pictures_33",
+    "comp_Warner_Bros__Pictures_174",
+    "comp_Paramount_Pictures_4",
+    "comp_Columbia_Pictures_5",
+    "comp_20th_Century_Fox_25",
+    "comp_New_Line_Cinema_12",
+    "comp_Metro_Goldwyn_Mayer_21",
+    "comp_Touchstone_Pictures_9195",
+    "comp_Walt_Disney_Pictures_2",
+    "comp_Miramax_14",
+    "comp_Relativity_Media_7295",
+    "comp_StudioCanal_694",
+    "comp_TOHO_882",
+    "comp_TriStar_Pictures_559",
+    "comp_Lionsgate_1632",
+    "comp_DreamWorks_Pictures_7",
+    "comp_France_2_Cinéma_83",
+    "comp_Village_Roadshow_Pictures_79",
+    "comp_Regency_Enterprises_508",
+    "comp_TF1_Films_Production_356",
+    "comp_BBC_Film_288",
+    "comp_Working_Title_10163",
+    "comp_Orion_Pictures_41",
+    "comp_Shogakukan_9149",
+    "comp_Dimension_Films_7405",
+    "comp_Summit_Entertainment_491",
+    "comp_Imagine_Entertainment_23",
+    "comp_United_Artists_60",
+    "comp_Amblin_Entertainment_56",
+    "comp_Film4_Productions_6705",
+    "has_homepage",
+    "has_tagline",
+    "title_changed",
+    "title_len",
+    "overview_len",
+    "in_collection",
+    "cast_num",
+    "crew_num",
+    "num_directors",
+    "num_writers",
+    "num_producers",
+    "hist_director_mean",
+    "hist_director_max",
+    "hist_director_count",
+    "hist_cast_mean",
+    "hist_cast_max",
+    "hist_cast_count",
+    "hist_company_mean",
+    "hist_company_max",
+    "hist_company_count",
+    "hist_collection_mean",
+    "hist_collection_max",
+    "hist_collection_count",
+    "hist_writer_mean",
+    "hist_writer_max",
+    "hist_writer_count"
+  ],
+  "id_columns": [
+    "imdb_id",
+    "tmdb_id",
+    "title",
+    "release_date",
+    "split",
+    "cpi_factor"
+  ],
+  "label_columns": [
+    "revenue",
+    "log_revenue"
+  ],
+  "excluded_columns": [
+    "popularity",
+    "vote_count",
+    "vote_average",
+    "keywords",
+    "revenue",
+    "revenue_nominal"
+  ],
+  "n_features": 101,
+  "history_mode": "rolling",
+  "history_lag_days": 180,
+  "top_cast": 3,
+  "history_rule": "source_date < target_date AND source_date <= target_date - lag_days",
+  "count_rule": "source_date < target_date; counts do not use revenue",
+  "history_scope": "Only films retained in this dataset; not complete filmographies",
+  "vocabulary_fitted_on": "train",
+  "vocabulary": {
+    "genres": [
+      "Action",
+      "Adventure",
+      "Animation",
+      "Comedy",
+      "Crime",
+      "Documentary",
+      "Drama",
+      "Family",
+      "Fantasy",
+      "History",
+      "Horror",
+      "Music",
+      "Mystery",
+      "Romance",
+      "Science Fiction",
+      "TV Movie",
+      "Thriller",
+      "War",
+      "Western"
+    ],
+    "languages": [
+      "en",
+      "ja",
+      "fr",
+      "hi",
+      "es",
+      "zh",
+      "cn",
+      "it",
+      "ru",
+      "de"
+    ],
+    "companies": [
+      {
+        "id": 33,
+        "name": "Universal Pictures"
+      },
+      {
+        "id": 174,
+        "name": "Warner Bros. Pictures"
+      },
+      {
+        "id": 4,
+        "name": "Paramount Pictures"
+      },
+      {
+        "id": 5,
+        "name": "Columbia Pictures"
+      },
+      {
+        "id": 25,
+        "name": "20th Century Fox"
+      },
+      {
+        "id": 12,
+        "name": "New Line Cinema"
+      },
+      {
+        "id": 21,
+        "name": "Metro-Goldwyn-Mayer"
+      },
+      {
+        "id": 9195,
+        "name": "Touchstone Pictures"
+      },
+      {
+        "id": 2,
+        "name": "Walt Disney Pictures"
+      },
+      {
+        "id": 14,
+        "name": "Miramax"
+      },
+      {
+        "id": 7295,
+        "name": "Relativity Media"
+      },
+      {
+        "id": 694,
+        "name": "StudioCanal"
+      },
+      {
+        "id": 882,
+        "name": "TOHO"
+      },
+      {
+        "id": 559,
+        "name": "TriStar Pictures"
+      },
+      {
+        "id": 1632,
+        "name": "Lionsgate"
+      },
+      {
+        "id": 7,
+        "name": "DreamWorks Pictures"
+      },
+      {
+        "id": 83,
+        "name": "France 2 Cinéma"
+      },
+      {
+        "id": 79,
+        "name": "Village Roadshow Pictures"
+      },
+      {
+        "id": 508,
+        "name": "Regency Enterprises"
+      },
+      {
+        "id": 356,
+        "name": "TF1 Films Production"
+      },
+      {
+        "id": 288,
+        "name": "BBC Film"
+      },
+      {
+        "id": 10163,
+        "name": "Working Title"
+      },
+      {
+        "id": 41,
+        "name": "Orion Pictures"
+      },
+      {
+        "id": 9149,
+        "name": "Shogakukan"
+      },
+      {
+        "id": 7405,
+        "name": "Dimension Films"
+      },
+      {
+        "id": 491,
+        "name": "Summit Entertainment"
+      },
+      {
+        "id": 23,
+        "name": "Imagine Entertainment"
+      },
+      {
+        "id": 60,
+        "name": "United Artists"
+      },
+      {
+        "id": 56,
+        "name": "Amblin Entertainment"
+      },
+      {
+        "id": 6705,
+        "name": "Film4 Productions"
+      }
+    ]
+  },
+  "feature_groups": {
+    "budget": [
+      "log_budget",
+      "budget_missing"
+    ],
+    "runtime": [
+      "runtime"
+    ],
+    "year": [
+      "year"
+    ],
+    "season": [
+      "month",
+      "week_of_year",
+      "quarter",
+      "is_summer",
+      "is_holiday"
+    ],
+    "weekday": [
+      "weekday"
+    ],
+    "genres": [
+      "num_genres",
+      "genre_Action",
+      "genre_Adventure",
+      "genre_Animation",
+      "genre_Comedy",
+      "genre_Crime",
+      "genre_Documentary",
+      "genre_Drama",
+      "genre_Family",
+      "genre_Fantasy",
+      "genre_History",
+      "genre_Horror",
+      "genre_Music",
+      "genre_Mystery",
+      "genre_Romance",
+      "genre_Science_Fiction",
+      "genre_TV_Movie",
+      "genre_Thriller",
+      "genre_War",
+      "genre_Western"
+    ],
+    "language": [
+      "lang_en",
+      "lang_ja",
+      "lang_fr",
+      "lang_hi",
+      "lang_es",
+      "lang_zh",
+      "lang_cn",
+      "lang_it",
+      "lang_ru",
+      "lang_de",
+      "num_spoken_languages",
+      "spoken_english"
+    ],
+    "country": [
+      "num_countries",
+      "usa_produced"
+    ],
+    "company_count": [
+      "num_companies"
+    ],
+    "company_onehot": [
+      "comp_Universal_Pictures_33",
+      "comp_Warner_Bros__Pictures_174",
+      "comp_Paramount_Pictures_4",
+      "comp_Columbia_Pictures_5",
+      "comp_20th_Century_Fox_25",
+      "comp_New_Line_Cinema_12",
+      "comp_Metro_Goldwyn_Mayer_21",
+      "comp_Touchstone_Pictures_9195",
+      "comp_Walt_Disney_Pictures_2",
+      "comp_Miramax_14",
+      "comp_Relativity_Media_7295",
+      "comp_StudioCanal_694",
+      "comp_TOHO_882",
+      "comp_TriStar_Pictures_559",
+      "comp_Lionsgate_1632",
+      "comp_DreamWorks_Pictures_7",
+      "comp_France_2_Cinéma_83",
+      "comp_Village_Roadshow_Pictures_79",
+      "comp_Regency_Enterprises_508",
+      "comp_TF1_Films_Production_356",
+      "comp_BBC_Film_288",
+      "comp_Working_Title_10163",
+      "comp_Orion_Pictures_41",
+      "comp_Shogakukan_9149",
+      "comp_Dimension_Films_7405",
+      "comp_Summit_Entertainment_491",
+      "comp_Imagine_Entertainment_23",
+      "comp_United_Artists_60",
+      "comp_Amblin_Entertainment_56",
+      "comp_Film4_Productions_6705"
+    ],
+    "homepage": [
+      "has_homepage"
+    ],
+    "text_simple": [
+      "has_tagline",
+      "title_changed",
+      "title_len",
+      "overview_len"
+    ],
+    "collection": [
+      "in_collection"
+    ],
+    "cast_crew_counts": [
+      "cast_num",
+      "crew_num",
+      "num_directors",
+      "num_writers",
+      "num_producers"
+    ],
+    "hist_director": [
+      "hist_director_mean",
+      "hist_director_max",
+      "hist_director_count"
+    ],
+    "hist_cast": [
+      "hist_cast_mean",
+      "hist_cast_max",
+      "hist_cast_count"
+    ],
+    "hist_company": [
+      "hist_company_mean",
+      "hist_company_max",
+      "hist_company_count"
+    ],
+    "hist_collection": [
+      "hist_collection_mean",
+      "hist_collection_max",
+      "hist_collection_count"
+    ],
+    "hist_writer": [
+      "hist_writer_mean",
+      "hist_writer_max",
+      "hist_writer_count"
+    ]
+  },
+  "splits": {
+    "train": {
+      "n_rows": 9365,
+      "n_columns": 109
+    },
+    "val": {
+      "n_rows": 2007,
+      "n_columns": 109
+    },
+    "test": {
+      "n_rows": 2007,
+      "n_columns": 109
+    }
+  },
+  "history_leakage_checks_passed": true,
+  "limitations": [
+    "Rolling history may use earlier validation/test revenues once the lag has elapsed",
+    "Collection-time metadata are not fully verified as available before release"
+  ]
+}

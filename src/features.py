@@ -1,7 +1,8 @@
 """Stage 2: pre-release feature engineering.
 
 Principles:
-1. Only fields available before release are used; popularity, vote_count, vote_average and keywords are excluded.
+1. Explicit post-release signals (popularity, votes and keywords) are excluded. Other metadata are collected
+   snapshots, not independently verified pre-release values; see the generated FEATURES.md limitations.
 2. Historical revenue of directors/cast/writers/companies/collections uses only films released on or before
    "target release date - lag_days"; the target film's own revenue and later films' revenue never enter
    its features (verified by leakage_check).
@@ -142,7 +143,8 @@ def _entities(row, kind, top_cast):
     if kind == "director":
         es = [p.get("id") for p in row["directors"]]
     elif kind == "cast":
-        es = [p.get("id") for p in row["cast_top"][:top_cast]]
+        cast = sorted(row["cast_top"], key=lambda p: p.get("order") if p.get("order") is not None else float("inf"))
+        es = [p.get("id") for p in cast[:top_cast]]
     elif kind == "company":
         es = [p.get("id") for p in row["production_companies"]]
     elif kind == "writer":
@@ -161,15 +163,32 @@ def history_features(df, pool_mask=None, lag_days=config.HISTORY_LAG_DAYS, top_c
     df        : all films (train/val/test combined) with release_date, revenue and people fields.
     pool_mask : which films' revenue may be used as history; None = all (rolling mode: when predicting a film,
                 the revenue of every film released at least lag_days before it is treated as known).
-    Rule      : film j's revenue may be used for film i iff date_j <= date_i - lag_days and j is in the pool;
+    Rule      : film j's revenue may be used for film i iff date_j < date_i,
+                date_j <= date_i - lag_days, j is in the pool, and its revenue is finite and non-negative;
                 count features use date_j < date_i (only the film's existence must be known, not its revenue).
     stats     : which of "mean" / "max" to output (the count is always output).
     """
+    if not isinstance(lag_days, (int, np.integer)) or lag_days < 0:
+        raise ValueError("lag_days must be a non-negative integer")
+    if not isinstance(top_cast, (int, np.integer)) or top_cast < 1:
+        raise ValueError("top_cast must be a positive integer")
+    if not set(stats) <= {"mean", "max"}:
+        raise ValueError("stats may contain only 'mean' and 'max'")
+    if df["release_date"].isna().any():
+        raise ValueError("release_date must not contain missing dates")
     if pool_mask is None:
-        pool_mask = pd.Series(True, index=df.index)
-    pool = pool_mask.values
+        pool = np.ones(len(df), dtype=bool)
+    else:
+        if isinstance(pool_mask, pd.Series) and not pool_mask.index.equals(df.index):
+            raise ValueError("pool_mask index must match the film index")
+        pool = np.asarray(pool_mask)
+        if pool.shape != (len(df),) or pool.dtype != np.dtype(bool):
+            raise ValueError("pool_mask must contain one boolean per film")
     dates = df["release_date"].values.astype("datetime64[D]").astype(np.int64)
-    logrev = np.log1p(df["revenue"].values)
+    revenue = df["revenue"].to_numpy(dtype=float)
+    # Invalid history revenue must not poison the cumulative sum of every later film.
+    usable = pool & np.isfinite(revenue) & (revenue >= 0)
+    logrev = np.log1p(np.where(usable, revenue, 0.0))
     rows = df[["directors", "cast_top", "production_companies", "writers", "collection_id"]].to_dict("records")
     out = pd.DataFrame(index=df.index)
     for kind in HIST_KINDS:
@@ -181,7 +200,7 @@ def history_features(df, pool_mask=None, lag_days=config.HISTORY_LAG_DAYS, top_c
         table = {}
         for e, ii in idx.items():
             ii = sorted(ii, key=lambda k: dates[k])
-            pool_ii = [k for k in ii if pool[k]]
+            pool_ii = [k for k in ii if usable[k]]
             r_pool = logrev[pool_ii]
             table[e] = (dates[ii], dates[pool_ii], np.concatenate([[0], np.cumsum(r_pool)]),
                         np.maximum.accumulate(r_pool) if len(r_pool) else r_pool)
@@ -192,7 +211,8 @@ def history_features(df, pool_mask=None, lag_days=config.HISTORY_LAG_DAYS, top_c
             for e in es:
                 d_all, d_pool, csum, cmax = table[e]
                 c_tot += bisect.bisect_left(d_all, t)                  # films released strictly before the target date
-                n = bisect.bisect_right(d_pool, t - lag_days)          # films whose revenue is known
+                n = min(bisect.bisect_right(d_pool, t - lag_days),
+                        bisect.bisect_left(d_pool, t))                # exclude own/same-day revenue even at lag=0
                 if n > 0:
                     m_list.append(csum[n] / n)
                     x_list.append(cmax[n - 1])
@@ -210,10 +230,14 @@ def history_features(df, pool_mask=None, lag_days=config.HISTORY_LAG_DAYS, top_c
 # ---------------------------------------------------------------- main entry point
 def build_features(train, val, test, history_mode="rolling", params=None):
     """Return ({split: feature table}, vocabulary). params overrides default_params() (sensitivity checks)."""
+    if history_mode not in {"rolling", "train_only"}:
+        raise ValueError("history_mode must be 'rolling' or 'train_only'")
     params = {**default_params(), **(params or {})}
     train, val, test = train.copy(), val.copy(), test.copy()
     train["split"], val["split"], test["split"] = "train", "val", "test"
     allm = pd.concat([train, val, test], ignore_index=True)
+    if allm["tmdb_id"].isna().any() or allm["tmdb_id"].duplicated().any():
+        raise ValueError("tmdb_id must be present and unique across the three splits; de-duplicate first")
     vocab = build_vocab(train, params)
     base = basic_features(allm, vocab)
     pool = None if history_mode == "rolling" else allm["split"].eq("train")
@@ -226,7 +250,7 @@ def build_features(train, val, test, history_mode="rolling", params=None):
 
 def candidate_columns(df):
     """All candidate model features of a feature table (everything except ids and the target)."""
-    drop = set(ID_COLS + [TARGET, "revenue"])
+    drop = set(ID_COLS + [TARGET] + POST_RELEASE_COLS)
     return [c for c in df.columns if c not in drop and not c.startswith("txt_")]
 
 

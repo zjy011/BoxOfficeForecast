@@ -200,6 +200,20 @@ In addition, `tmdb_crawler.py --revenue-history 300` retrieves the TMDB revenue 
 
 ### Candidate features (`scripts/feature_engineering.py`, `data/features/FEATURES.md`)
 
+Run `python scripts/feature_engineering.py` to regenerate the three feature CSVs from
+`data/splits/{train,val,test}_raw.csv`. The step also writes `data/features/feature_manifest.json`
+(candidate input columns, separate identifier/label columns, vocabulary and history rules) and
+`data/features/leakage_checks.csv` (the five revenue-perturbation checks). CSVs include `revenue`
+and `log_revenue` as labels; use the manifest's `feature_columns` or `src.features.feature_columns`
+when choosing model inputs. The latter applies the separately selected feature subset when enabled.
+
+Historical revenues must come from a strictly earlier release and satisfy the configured lag;
+even with lag 0, own and same-day revenues are excluded. Invalid source revenues are ignored.
+The default rolling mode allows earlier validation/test revenues after the lag, assuming a forecast
+at each target film's release date. Counts use earlier film appearances without looking at revenue.
+Histories cover the cleaned dataset, not complete filmographies. The leakage checks verify historical
+revenue timing, not the pre-release availability of snapshot metadata such as budgets or credits.
+
 - Never used: `popularity`, `vote_count`, `vote_average` (values at collection time, reflecting post-release activity) and keywords (TMDB users can add them after release).
 - Past-film revenue features (mean and maximum log revenue, and the number of earlier films) for directors, the top-3 cast, writers, production companies and collections. Entities are identified by TMDB ids. An earlier film's revenue is used only if it was released at least 180 days before the target film (`HISTORY_LAG_DAYS`).
 - One-hot vocabularies (genres, the 10 most frequent original languages, the 30 most frequent production companies) are built from the training split only.
