@@ -10,7 +10,7 @@ import pytest
 from scripts.reproduce_final import verify_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
-BUNDLE = ROOT / 'outputs/tabular_final'
+BUNDLE = ROOT / 'outputs/tabular_legacy'
 
 
 def test_release_inputs_and_selected_parameters_match():

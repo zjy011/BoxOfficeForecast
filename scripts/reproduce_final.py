@@ -1,7 +1,7 @@
-"""Refit the locked final tabular models and verify the published predictions.
+"""Refit the archived tabular models and verify their published predictions.
 
 Run: python scripts/reproduce_final.py --output-dir outputs/tabular_reproduced
-No search or model selection is performed. The release bundle is read-only.
+The archived bundle supplies the locked parameters and reference predictions.
 """
 import argparse
 import hashlib
@@ -24,7 +24,7 @@ def verify_inputs(expected, root=ROOT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--bundle', type=Path, default=ROOT / 'outputs/tabular_final')
+    parser.add_argument('--bundle', type=Path, default=ROOT / 'outputs/tabular_legacy')
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--jobs', type=int, default=4)
     args = parser.parse_args()

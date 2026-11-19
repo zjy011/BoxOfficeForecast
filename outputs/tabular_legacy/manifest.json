@@ -31,8 +31,8 @@
     "training_log_labels_normalized": true,
     "source_checksum_scope": "Original training, presentation cleanup, and final packaged sources are recorded separately. Final packaged code exactly reproduced every published prediction."
   },
-  "release_status": "selected_final",
-  "release_name": "tabular_final",
+  "release_status": "archived",
+  "release_name": "tabular_legacy",
   "release_notes": "Selected optimized LightGBM; later experimental alternatives were not adopted. Packaging does not change numerical predictions.",
   "reproduction_entrypoint": "scripts/reproduce_final.py",
   "presentation_source_sha256": {

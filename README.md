@@ -8,7 +8,7 @@ The project has four stages plus extension experiments:
 |---|---|---|
 | 1 | Data collection and cleaning | `data_retrieval/tmdb_crawler.py`, `data_retrieval/build_dataset.py`, `scripts/data_checks.py` |
 | 2 | Feature engineering and feature analysis | `scripts/feature_engineering.py`, `scripts/feature_analysis.py` |
-| 3 | Final tabular models | `scripts/optimize_tabular.py`, `scripts/reproduce_final.py` |
+| 3 | Tabular models using the proposal split | `scripts/optimize_tabular.py` |
 | 4 | Text features, KNN and unified evaluation | `scripts/text_and_knn.py`, `evaluate.py` |
 | Extensions | Experiments E1-E7 | `scripts/extensions.py` |
 
@@ -67,26 +67,13 @@ BoxOfficeForecast/
 
 ## Final tabular model handoff
 
-The [proposal-split run](outputs/tabular_proposal/report.md) follows the original 70/15/15 data assignments. Model fitting uses the original training split, and the original validation split provides disjoint tuning and calibration periods. See [TABULAR_MODELS.md](TABULAR_MODELS.md) for the prediction interface and run command.
-
-The [previous tabular release](outputs/tabular_final/report.md) used a different fitting population.
-Its primary LightGBM has test RMSLE **1.0608** and within-factor-two accuracy **48.8%**;
-the calibrated quantile model has **79.7%** test interval coverage.
-
-See [TABULAR_MODELS.md](TABULAR_MODELS.md) and
-[handoff.json](outputs/tabular_final/handoff.json) for selected configurations, prediction files,
-input versions, and the evaluation interface. The final bundle has 775 validation and 2,007 test
-predictions per model. Feature files and the existing text/evaluation workflow are unchanged.
+The [official tabular results](outputs/tabular_proposal/report.md) follow the original 70/15/15 split. Models fit on eligible records from the original training split. The original validation split provides separate tuning and calibration periods. Each model publishes predictions for all 2,007 validation films and 2,007 test films. See the [handoff guide](TABULAR_MODELS.md) for the prediction files and evaluation interface.
 
 ```bash
-python scripts/reproduce_final.py --jobs 4 --output-dir outputs/tabular_reproduced
-# Train under the original split:
-python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_new_search
+python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_proposal_rerun
 ```
 
-Use a new empty output directory. The reproduction command verifies the input snapshot and
-checks refitted predictions against the release. The original pipeline entry points below remain
-available for historical compatibility; they do not automatically select this final protocol.
+Use a new empty output directory. The [archived run](outputs/tabular_legacy/report.md) used a different fitting population. The legacy reproduction command is in the [handoff guide](TABULAR_MODELS.md#reproduce-the-archived-run).
 
 ## Setup
 
@@ -301,7 +288,7 @@ Feature constants (decision rule: keep the configured value unless an alternativ
 ## Stage 3: Tabular models (`scripts/tabular_models.py`)
 
 The results in this historical section describe the legacy pipeline. Use the
-[final tabular report](outputs/tabular_final/report.md) and [handoff guide](TABULAR_MODELS.md)
+[official tabular report](outputs/tabular_proposal/report.md) and [handoff guide](TABULAR_MODELS.md)
 for the selected temporal/calibration protocol and current release.
 
 ### Models

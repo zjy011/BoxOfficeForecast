@@ -1,7 +1,6 @@
 # Report
 
-Final tabular regression handoff. Feature snapshot: a444f27. Selected point model: LightGBM.
-The final interval model is independently tuned LightGBM quantile regression with CQR calibration.
+Archived tabular regression run on feature snapshot `a444f27`. The point model is LightGBM. The interval model is independently tuned LightGBM quantile regression with CQR calibration. The official handoff uses the [proposal split](../tabular_proposal/report.md).
 
 ## Final results
 

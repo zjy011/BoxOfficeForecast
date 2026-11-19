@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "release_bundle": "outputs/tabular_final",
+  "release_bundle": "outputs/tabular_legacy",
   "input_sha256": {
     "data/features/test_features.csv": "9e214f40f261c483af60b3dfb467c3ce726a1d951fa0d015cc7df190a3a403ae",
     "data/features/val_features.csv": "9641415305036140c7a10130419c77ff93e527a4eb7a8c21dfd802076335e8dc",
