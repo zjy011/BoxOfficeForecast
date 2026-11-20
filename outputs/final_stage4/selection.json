@@ -1,0 +1,30 @@
+{
+  "ridge_text_only": {
+    "alpha": 1000
+  },
+  "histgb_tabular_text": {
+    "params": {
+      "learning_rate": 0.03,
+      "max_iter": 500,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 100,
+      "l2_regularization": 1.0
+    },
+    "pca_k": 32,
+    "text_selected_over_k0": true,
+    "best_candidate_k": 32
+  },
+  "knn": {
+    "n_neighbors": 30,
+    "weights": "distance",
+    "w_text": 1.0,
+    "pca_k": 32
+  },
+  "selection_population": {
+    "fit": 9143,
+    "tuning": 791,
+    "calibration": 880,
+    "test": 2007
+  },
+  "chosen_without_test_or_calibration_labels": true
+}

@@ -1,0 +1,62 @@
+{
+  "protocol": "proposal_chronological_70_15_15",
+  "status": "complete",
+  "jobs": 4,
+  "seed": 441,
+  "commit": "deb1093eaf67aaa3cb69fa79b57e6ac3b924bf16",
+  "input_sha256": {
+    "data/features/test_features.csv": "f0b4f52851052fb1078daff775013e438ffbb7acd4294dbbd4a7c680218448a4",
+    "data/features/val_features.csv": "4e11662def10b5c4c28d8a2f60fb3647d6e982128132c119c334ebc0937e37b4",
+    "data/features/train_features.csv": "92bd2c28c3c7b513f13d26301500f17aabe14db93c7110bfb05ab26052679290",
+    "data/features/selected_features.json": "5b81830c85705d17269cbe350038ea51872988870f941d8f28a2110ceaff8458",
+    "data/raw/text_embedding_cache_mpnet.npz": "8d00a1eef0619c90772a5eadc6e997d18c0806b59f6581b25a0ed849352977bf"
+  },
+  "source_sha256": {
+    "scripts/text_and_knn.py": "d14a78d3640ac9bca3c64eb29ca6f5bdf4211378c47596516a26adb11575d548",
+    "src/text.py": "a072481b464a32b4545394f72674a5dd736e37c23e63fda95b4021606996b120",
+    "src/tabular_protocol.py": "0404969385762c4bde6378f4ca7828c93843ff2fc42c1a10ccbffcf01eb67b97",
+    "src/tabular_proposal.py": "c1b75767bb37f7758cc63d0aba0f71ba104ba0017f978cc41c35ae692c278f37",
+    "src/models.py": "9f82d0e9f01546b167a0be60c2f8ce38d30306c409c304336ffb7ab7776a8541",
+    "evaluate.py": "f1225adfe6e6b4b740a3001d7f1f6d1cb06f366d865910a52f42bf5b86df2b37"
+  },
+  "tabular_handoff": "outputs/tabular_proposal",
+  "test_labels_used_for_selection": false,
+  "calibration_labels_used_for_selection": false,
+  "python": "3.11.2 (v3.11.2:878ead1ac1, Feb  7 2023, 10:02:41) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "protocol_info": {
+    "protocol": "proposal_chronological_70_15_15",
+    "original_sizes": {
+      "train": 9365,
+      "val": 2007,
+      "test": 2007
+    },
+    "fit_count": 9143,
+    "tuning_count": 791,
+    "calibration_count": 880,
+    "fit_cutoff": "2016-07-21",
+    "calibration_start": "2018-08-22",
+    "test_cutoff": "2021-08-12",
+    "label_lag_days": 180,
+    "validation_output": "all original validation films, including unavailable labels for retrospective reporting",
+    "no_refit_after_calibration": true
+  },
+  "embedding_method": "all-mpnet-base-v2",
+  "embedding_coverage": {
+    "train": 1.0,
+    "val": 1.0,
+    "test": 1.0
+  },
+  "pca_fit_count": 9143,
+  "prediction_rows": {
+    "ensemble_tabular": 4014,
+    "histgb_tabular_text": 4014,
+    "knn": 4014,
+    "lgbm_quantile_tabular": 4014,
+    "lgbm_tabular": 4014,
+    "lr_baseline": 4014,
+    "rf_tabular": 4014,
+    "ridge_tabular": 4014,
+    "ridge_text_only": 4014
+  },
+  "elapsed_seconds": 51.58298348804237
+}
