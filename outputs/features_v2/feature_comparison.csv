@@ -1,0 +1,5 @@
+variant,n_features,tuning_RMSLE
+original_handoff_reference,101,0.9608314910399318
+fit_vocab_baseline,101,0.9596692332128738
+history_support,111,0.9581765750153968
+history_support_shrink5,116,0.9573907028367932

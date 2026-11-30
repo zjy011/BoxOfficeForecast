@@ -210,6 +210,27 @@ In addition, `tmdb_crawler.py --revenue-history 300` retrieves the TMDB revenue 
 
 ## Stage 2: Feature engineering and feature analysis
 
+### Optional official-protocol feature experiment
+
+`scripts/improve_features.py` builds an isolated feature handoff with vocabulary fitting restricted
+to the official fit IDs and feature selection restricted to early validation. It tests eligible
+historical-revenue counts/missingness and a past-only shrinkage prior, then runs at most three
+group-removal rounds with a minimum tuning RMSLE improvement of 0.001. Late validation labels
+and test labels are excluded from feature selection. The original `data/features/` is preserved.
+
+```powershell
+python scripts/improve_features.py --jobs 4 --output-dir outputs/features_v2
+$env:BOF_FEATURES_DIR = (Resolve-Path outputs/features_v2/features).Path
+python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_features_v2
+python scripts/text_and_knn.py --jobs 4 --tabular-dir outputs/tabular_features_v2 --output-dir outputs/stage4_features_v2
+Remove-Item Env:BOF_FEATURES_DIR
+```
+
+Use new empty output directories for each run. Read `outputs/features_v2/report.md` for the
+selection results; downstream comparisons appear in the new stage 3/4 directories. Candidate
+features can be rejected: the method does not promise an improvement on the final test cohort,
+which has already appeared in earlier retrospective reports.
+
 ### Candidate features (`scripts/feature_engineering.py`, `data/features/FEATURES.md`)
 
 Run `python scripts/feature_engineering.py` to regenerate the three feature CSVs from

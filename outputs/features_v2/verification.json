@@ -1,0 +1,10 @@
+{
+  "tests_passed": 50,
+  "stage3_complete": true,
+  "stage4_complete": true,
+  "new_run_fingerprints_match": true,
+  "original_feature_inputs_unchanged_vs_git": true,
+  "cohort_and_prediction_checks_passed": true,
+  "selected_features": 105,
+  "no_test_driven_reselection": true
+}
