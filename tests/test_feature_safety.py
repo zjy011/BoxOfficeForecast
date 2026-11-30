@@ -126,3 +126,39 @@ def test_duplicate_films_and_unknown_modes_rejected(movies):
     movies.loc[5, "tmdb_id"] = movies.loc[0, "tmdb_id"]
     with pytest.raises(ValueError, match="tmdb_id"):
         make_sets(movies)
+
+
+def test_support_counts_only_mature_valid_revenue(movies):
+    movies.loc[0, 'revenue'] = np.nan
+    h = history_features(movies, include_support=True)
+    assert h.loc[3, 'hist_director_count'] == 3
+    assert h.loc[3, 'hist_director_revenue_count'] == 0
+    assert h.loc[3, 'hist_director_missing'] == 1
+    assert h.loc[4, 'hist_director_revenue_count'] == 1
+    assert h.loc[4, 'hist_director_missing'] == 0
+
+
+def test_extended_history_excludes_own_future_and_same_day(movies):
+    for lag in (0, 180):
+        expected = history_features(movies, lag_days=lag, include_support=True)
+        for cutoff in movies.release_date.unique():
+            changed = movies.copy()
+            changed.loc[changed.release_date >= cutoff, 'revenue'] = 1e15
+            actual = history_features(changed, lag_days=lag, include_support=True)
+            keep = movies.release_date <= cutoff
+            pd.testing.assert_frame_equal(expected.loc[keep], actual.loc[keep])
+
+
+def test_shrinkage_uses_past_global_prior(movies):
+    movies.at[1, 'directors'] = [{'id': 99, 'name': 'Other'}]
+    h = history_features(movies, include_support=True, shrinkage=5)
+    prior = np.log1p([1e6, 2e6]).mean()
+    assert np.isclose(h.loc[4, 'hist_director_mean_shrunk'], (np.log1p(1e6) + 5 * prior) / 6)
+
+
+def test_vocabulary_can_be_fitted_on_official_fit_subset(movies):
+    movies.at[2, 'genres'] = ['NotInFit']
+    sets, vocab = build_features(movies.iloc[:3], movies.iloc[3:4], movies.iloc[4:],
+                                vocabulary_train=movies.iloc[:2])
+    assert 'NotInFit' not in vocab['genres']
+    assert 'genre_NotInFit' not in sets['train']

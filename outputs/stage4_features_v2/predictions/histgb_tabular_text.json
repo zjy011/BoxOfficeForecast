@@ -1,0 +1,26 @@
+{
+  "group": "tabular+text",
+  "params": {
+    "learning_rate": 0.05,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 50,
+    "l2_regularization": 1.0
+  },
+  "n_features": 113,
+  "protocol": "temporal_split_conformal_v1",
+  "n_fit": 9143,
+  "n_calibration": 880,
+  "label_lag_days": 180,
+  "fit_cutoff": "2016-07-21",
+  "calibration_label_cutoff": "2021-08-12",
+  "model_refitted_after_calibration": false,
+  "calibration_excluded_from_model_tuning": true,
+  "upstream_features": "fixed supplied feature tables/selection; not rebuilt within folds",
+  "coverage_claim": "nominal target; temporal exchangeability is not guaranteed",
+  "text_method": "all-mpnet-base-v2",
+  "pca_k": 8,
+  "text_selected_by_tuning": false,
+  "interval": "split-conformal (val)",
+  "conformal_q_log": 1.3095161632444636
+}

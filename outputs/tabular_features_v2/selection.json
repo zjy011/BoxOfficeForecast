@@ -1,0 +1,60 @@
+{
+  "point_params": {
+    "ridge_tabular": {
+      "alpha": 10
+    },
+    "rf_tabular": {
+      "n_estimators": 300,
+      "min_samples_leaf": 4,
+      "max_features": 0.5,
+      "max_depth": 16
+    },
+    "lgbm_tabular": {
+      "num_leaves": 31,
+      "min_child_samples": 50,
+      "learning_rate": 0.03,
+      "subsample": 1.0,
+      "colsample_bytree": 0.5,
+      "n_estimators": 900
+    }
+  },
+  "cv_scores": {
+    "ridge_tabular": 1.0051875368739962,
+    "rf_tabular": 0.9854288012396273,
+    "lgbm_tabular": 0.9477665517916549
+  },
+  "ensemble_weights": {
+    "ridge_tabular": 0.25,
+    "rf_tabular": 0.0,
+    "lgbm_tabular": 0.75
+  },
+  "ensemble_selected": true,
+  "ensemble_min_cv_gain": 0.001,
+  "quantile_params": {
+    "0.1": {
+      "num_leaves": 15,
+      "min_child_samples": 50,
+      "learning_rate": 0.1,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "n_estimators": 90
+    },
+    "0.5": {
+      "num_leaves": 31,
+      "min_child_samples": 50,
+      "learning_rate": 0.03,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "n_estimators": 600
+    },
+    "0.9": {
+      "num_leaves": 15,
+      "min_child_samples": 50,
+      "learning_rate": 0.03,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "n_estimators": 600
+    }
+  },
+  "chosen_without_test_or_calibration_labels": true
+}

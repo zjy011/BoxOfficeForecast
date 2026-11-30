@@ -1,0 +1,62 @@
+{
+  "protocol": "proposal_chronological_70_15_15",
+  "status": "complete",
+  "jobs": 4,
+  "seed": 441,
+  "commit": "77934c60fb1cc164876a7118c879d2675fafef2a",
+  "input_sha256": {
+    "outputs\\features_v2\\features\\test_features.csv": "8a7a2ad8d97a40093339920c76d86fbe27c763fcd225502f1b396f451bb33ee8",
+    "outputs\\features_v2\\features\\train_features.csv": "1e59c3400911428340c1e6e7f3d8520ea9db2c6663e08a92c56f2a56a1ef5a6b",
+    "outputs\\features_v2\\features\\val_features.csv": "668788abd449baba3a313097ebebba1a58cd581bd02b7c19c275a81d32b2b018",
+    "outputs\\features_v2\\features\\selected_features.json": "8ff376f4a497cbedb242e53d6007880cb7b66285c03e14fd4691b0bb11eef2da",
+    "data\\raw\\text_embedding_cache_mpnet.npz": "8d00a1eef0619c90772a5eadc6e997d18c0806b59f6581b25a0ed849352977bf"
+  },
+  "source_sha256": {
+    "scripts\\text_and_knn.py": "17bd16f69eb90b1b87bd6cead27470f0025de652adbba08a7d280a2996136be4",
+    "src\\text.py": "a072481b464a32b4545394f72674a5dd736e37c23e63fda95b4021606996b120",
+    "src\\tabular_protocol.py": "0404969385762c4bde6378f4ca7828c93843ff2fc42c1a10ccbffcf01eb67b97",
+    "src\\tabular_proposal.py": "c1b75767bb37f7758cc63d0aba0f71ba104ba0017f978cc41c35ae692c278f37",
+    "src\\models.py": "9f82d0e9f01546b167a0be60c2f8ce38d30306c409c304336ffb7ab7776a8541",
+    "evaluate.py": "f1225adfe6e6b4b740a3001d7f1f6d1cb06f366d865910a52f42bf5b86df2b37"
+  },
+  "tabular_handoff": "outputs\\tabular_features_v2",
+  "test_labels_used_for_selection": false,
+  "calibration_labels_used_for_selection": false,
+  "python": "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 13:17:27) [MSC v.1929 64 bit (AMD64)]",
+  "protocol_info": {
+    "protocol": "proposal_chronological_70_15_15",
+    "original_sizes": {
+      "train": 9365,
+      "val": 2007,
+      "test": 2007
+    },
+    "fit_count": 9143,
+    "tuning_count": 791,
+    "calibration_count": 880,
+    "fit_cutoff": "2016-07-21",
+    "calibration_start": "2018-08-22",
+    "test_cutoff": "2021-08-12",
+    "label_lag_days": 180,
+    "validation_output": "all original validation films, including unavailable labels for retrospective reporting",
+    "no_refit_after_calibration": true
+  },
+  "embedding_method": "all-mpnet-base-v2",
+  "embedding_coverage": {
+    "train": 1.0,
+    "val": 1.0,
+    "test": 1.0
+  },
+  "pca_fit_count": 9143,
+  "prediction_rows": {
+    "ensemble_tabular": 4014,
+    "histgb_tabular_text": 4014,
+    "knn": 4014,
+    "lgbm_quantile_tabular": 4014,
+    "lgbm_tabular": 4014,
+    "lr_baseline": 4014,
+    "rf_tabular": 4014,
+    "ridge_tabular": 4014,
+    "ridge_text_only": 4014
+  },
+  "elapsed_seconds": 135.30817159998696
+}

@@ -24,6 +24,8 @@ RUN_DIR = ROOT / "runs" / RUN if RUN else None
 DATA_OUT = RUN_DIR / "data" if RUN else DATA         # cleaning_log.json, DATA.md
 SPLITS = DATA_OUT / "splits"
 FEATURES = DATA_OUT / "features"
+# Optional isolated feature handoff for experiments; original data/features stays unchanged.
+FEATURES = Path(os.environ.get("BOF_FEATURES_DIR", str(FEATURES))).resolve()
 OUTPUTS = RUN_DIR / "outputs" if RUN else ROOT / "outputs"
 PRED = OUTPUTS / "predictions"
 FIG = OUTPUTS / "figures"

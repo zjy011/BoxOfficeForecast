@@ -157,7 +157,7 @@ def _entities(row, kind, top_cast):
 
 
 def history_features(df, pool_mask=None, lag_days=config.HISTORY_LAG_DAYS, top_cast=config.TOP_CAST,
-                     stats=tuple(config.HIST_STATS)):
+                     stats=tuple(config.HIST_STATS), include_support=False, shrinkage=5.0):
     """Compute past-film revenue features.
 
     df        : all films (train/val/test combined) with release_date, revenue and people fields.
@@ -174,6 +174,8 @@ def history_features(df, pool_mask=None, lag_days=config.HISTORY_LAG_DAYS, top_c
         raise ValueError("top_cast must be a positive integer")
     if not set(stats) <= {"mean", "max"}:
         raise ValueError("stats may contain only 'mean' and 'max'")
+    if not np.isfinite(shrinkage) or shrinkage < 0:
+        raise ValueError("shrinkage must be finite and non-negative")
     if df["release_date"].isna().any():
         raise ValueError("release_date must not contain missing dates")
     if pool_mask is None:
@@ -189,6 +191,10 @@ def history_features(df, pool_mask=None, lag_days=config.HISTORY_LAG_DAYS, top_c
     # Invalid history revenue must not poison the cumulative sum of every later film.
     usable = pool & np.isfinite(revenue) & (revenue >= 0)
     logrev = np.log1p(np.where(usable, revenue, 0.0))
+    # Global prior is time-restricted as well: never a full-dataset revenue average.
+    prior_rows = sorted(np.flatnonzero(usable), key=lambda k: dates[k])
+    prior_dates = dates[prior_rows]
+    prior_sums = np.concatenate([[0.0], np.cumsum(logrev[prior_rows])])
     rows = df[["directors", "cast_top", "production_companies", "writers", "collection_id"]].to_dict("records")
     out = pd.DataFrame(index=df.index)
     for kind in HIST_KINDS:
@@ -204,10 +210,12 @@ def history_features(df, pool_mask=None, lag_days=config.HISTORY_LAG_DAYS, top_c
             r_pool = logrev[pool_ii]
             table[e] = (dates[ii], dates[pool_ii], np.concatenate([[0], np.cumsum(r_pool)]),
                         np.maximum.accumulate(r_pool) if len(r_pool) else r_pool)
-        means, maxs, counts = [], [], []
+        means, maxs, counts, support_counts, shrunk = [], [], [], [], []
         for i, es in enumerate(ents):
             t = dates[i]
-            m_list, x_list, c_tot = [], [], 0
+            m_list, x_list, c_tot, n_total, s_list = [], [], 0, 0, []
+            n_prior = min(bisect.bisect_right(prior_dates, t - lag_days), bisect.bisect_left(prior_dates, t))
+            prior = prior_sums[n_prior] / n_prior if n_prior else np.nan
             for e in es:
                 d_all, d_pool, csum, cmax = table[e]
                 c_tot += bisect.bisect_left(d_all, t)                  # films released strictly before the target date
@@ -216,19 +224,29 @@ def history_features(df, pool_mask=None, lag_days=config.HISTORY_LAG_DAYS, top_c
                 if n > 0:
                     m_list.append(csum[n] / n)
                     x_list.append(cmax[n - 1])
+                n_total += n
+                if n + shrinkage > 0 and np.isfinite(prior):
+                    s_list.append((csum[n] + shrinkage * prior) / (n + shrinkage))
             means.append(np.mean(m_list) if m_list else np.nan)
             maxs.append(np.max(x_list) if x_list else np.nan)
             counts.append(c_tot)
+            support_counts.append(n_total)
+            shrunk.append(np.mean(s_list) if s_list else np.nan)
         if "mean" in stats:
             out[f"hist_{kind}_mean"] = means
         if "max" in stats:
             out[f"hist_{kind}_max"] = maxs
         out[f"hist_{kind}_count"] = counts
+        if include_support:
+            out[f"hist_{kind}_revenue_count"] = support_counts
+            out[f"hist_{kind}_missing"] = (np.asarray(support_counts) == 0).astype(int)
+            out[f"hist_{kind}_mean_shrunk"] = shrunk
     return out
 
 
 # ---------------------------------------------------------------- main entry point
-def build_features(train, val, test, history_mode="rolling", params=None):
+def build_features(train, val, test, history_mode="rolling", params=None, vocabulary_train=None,
+                   include_support=False, shrinkage=5.0):
     """Return ({split: feature table}, vocabulary). params overrides default_params() (sensitivity checks)."""
     if history_mode not in {"rolling", "train_only"}:
         raise ValueError("history_mode must be 'rolling' or 'train_only'")
@@ -238,11 +256,14 @@ def build_features(train, val, test, history_mode="rolling", params=None):
     allm = pd.concat([train, val, test], ignore_index=True)
     if allm["tmdb_id"].isna().any() or allm["tmdb_id"].duplicated().any():
         raise ValueError("tmdb_id must be present and unique across the three splits; de-duplicate first")
-    vocab = build_vocab(train, params)
+    if vocabulary_train is not None:
+        if vocabulary_train.empty or not set(vocabulary_train.tmdb_id) <= set(train.tmdb_id):
+            raise ValueError("Vocabulary fit rows must be a nonempty subset of train")
+    vocab = build_vocab(train if vocabulary_train is None else vocabulary_train, params)
     base = basic_features(allm, vocab)
     pool = None if history_mode == "rolling" else allm["split"].eq("train")
     hist = history_features(allm, pool_mask=pool, lag_days=params["lag_days"], top_cast=params["top_cast"],
-                            stats=params["hist_stats"])
+                            stats=params["hist_stats"], include_support=include_support, shrinkage=shrinkage)
     target = pd.DataFrame({TARGET: np.log1p(allm["revenue"]), "revenue": allm["revenue"]})
     feats = pd.concat([allm[ID_COLS], base, hist, target], axis=1)
     return {s: feats[feats["split"] == s].reset_index(drop=True) for s in ["train", "val", "test"]}, vocab
