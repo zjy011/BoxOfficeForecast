@@ -1,6 +1,6 @@
 # Pre-Release Box Office Forecasting
 
-CS 441 (Fall 2026) course project. The task is to predict a film's worldwide box office revenue, as log(revenue), from information available before release, together with an 80% prediction interval. All data come from the TMDB API through this project's own crawler. Every selection (cleaning thresholds, feature groups, hyperparameters) is made on pre-test films only; the test split is predicted once by each model after its settings are fixed.
+CS 441 (Fall 2026) course project. The task is to predict a film's worldwide box office revenue, as log(revenue), from information available before release, together with an 80% prediction interval. All data come from the TMDB API through this project's own crawler. Model and feature selection use pre-test films; the test cohort has been evaluated in multiple retrospective experiments, as described below.
 
 The project has four stages plus extension experiments:
 
@@ -74,6 +74,14 @@ python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_proposa
 ```
 
 Use a new empty output directory. The [archived run](outputs/tabular_legacy/report.md) used a different fitting population. The legacy reproduction command is in the [handoff guide](TABULAR_MODELS.md#reproduce-the-archived-run).
+
+## Current Stage 2–4 results and evaluation status
+
+The test set is our own application-specific evaluation: films were collected from the TMDB API with this project's crawler, filtered by our inclusion rules, and assigned to the most recent 15% by release date. It is not an existing machine-learning benchmark or a dataset prepared for machine learning. The original split contains 9,365 training, 2,007 validation, and 2,007 test films.
+
+The [Stage 2 feature update](outputs/features_v2/report.md) selected features using only eligible training films and the earlier validation tuning block. The [Stage 3 within-factor-two experiment](outputs/stage3_within2x/report.md) locked its point-model choice on 791 tuning films and used 880 later validation films for interval calibration. Its test RMSLE is 1.065, and 988 of 2,007 predictions (49.2%) are within a factor of two of actual revenue, compared with 48.1% for the updated tabular ensemble. Thus the proposal's “most predictions” performance target is not yet met. The [Stage 4 residual experiment](outputs/stage4_residual/report.md) achieved 49.0% on the same test set and did not improve that metric.
+
+Test scores from earlier project experiments have already been viewed. These subsequent scores are retrospective evaluations, not a fresh blind test; future model choices should use only training-time temporal cross-validation or the tuning subset before reporting test results. TMDB metadata were collected as a later snapshot, so the pre-release availability of every budget, credit, and text field cannot be verified for every film. The [known limitations](#known-limitations) and edit-history checks describe this constraint.
 
 ## Setup
 
