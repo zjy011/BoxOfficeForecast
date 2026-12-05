@@ -1,0 +1,47 @@
+{
+  "status": "complete",
+  "protocol": "proposal_chronological_70_15_15",
+  "commit": "766fc8640df4b235ee5faf765126f0f177089db8",
+  "selection_objective": "maximize tuning within_2x subject to best_RMSLE + 0.02",
+  "test_labels_used_for_selection": false,
+  "calibration_labels_used_for_selection": false,
+  "input_sha256": {
+    "outputs/features_v2/features/test_features.csv": "feb29a3eadb094f1fef2c5e68fe4828414492cf52475bc481296413d66a6bff0",
+    "outputs/features_v2/features/val_features.csv": "7692e0045be80afdcc512819af706959eb76d3e07a76e189512dce71720441dd",
+    "outputs/features_v2/features/train_features.csv": "9ee2aa3e17d86eb67eb9c19d3c14d76521fb79111c3015c7871b430c20a4b317",
+    "outputs/features_v2/features/selected_features.json": "a88fdb04f20b73ef45cb91eb2f7906d2e1e5d8c8997d570132703fc39b48334b"
+  },
+  "source_sha256": {
+    "scripts/optimize_within2x.py": "2b037c1e135c1bbdfb9ee9da277445d9f0f06dcac533033c97477c58f60d92ba",
+    "src/tabular_proposal.py": "9e3b47e9a991a49da1b2d7b1d151bb9563fb52f2db91d105a80e7f27bb7c7cfd",
+    "src/tabular_protocol.py": "197c03debc0d0eddb22089b4d45e202b95aa00dd7ad88e33172c35e30b58f2ad",
+    "src/models.py": "c52b7ebccd09b23b6645af429738512641abeb33759eb6f1c5619f60dd4d011f",
+    "src/metrics.py": "33abcb864289d0ed346b6f94f986b79b2e399672a5ce26478e48739a7b927cc7"
+  },
+  "base_handoff": "outputs/tabular_features_v2",
+  "python": "3.11.2 (v3.11.2:878ead1ac1, Feb  7 2023, 10:02:41) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "protocol_info": {
+    "protocol": "proposal_chronological_70_15_15",
+    "original_sizes": {
+      "train": 9365,
+      "val": 2007,
+      "test": 2007
+    },
+    "fit_count": 9143,
+    "tuning_count": 791,
+    "calibration_count": 880,
+    "fit_cutoff": "2016-07-21",
+    "calibration_start": "2018-08-22",
+    "test_cutoff": "2021-08-12",
+    "label_lag_days": 180,
+    "validation_output": "all original validation films, including unavailable labels for retrospective reporting",
+    "no_refit_after_calibration": true
+  },
+  "selected_strategy": {
+    "model": "lgbm_quantile_tabular",
+    "offset": -0.1,
+    "kind": "single"
+  },
+  "prediction_locked_before_test": true,
+  "elapsed_seconds": 55.020509343012236
+}

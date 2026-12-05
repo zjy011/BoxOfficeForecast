@@ -1,0 +1,23 @@
+{
+  "group": "tabular+text",
+  "text_method": "all-mpnet-base-v2",
+  "interval": "split-conformal (val)",
+  "protocol": "proposal_chronological_70_15_15",
+  "selected": {
+    "candidate": "text_ridge_1000",
+    "strength": 0.25,
+    "tuning_RMSLE": 0.9605976410454451,
+    "tuning_within_2x": 0.5916561314791403,
+    "best_tuning_RMSLE": 0.9474202282289528,
+    "RMSLE_guardrail": 0.02,
+    "fit_count": 9143,
+    "oof_count": 5600,
+    "tuning_count": 791,
+    "calibration_count": 880,
+    "test_labels_used_for_selection": false,
+    "calibration_labels_used_for_selection": false
+  },
+  "conformal_q_log": 1.2919017348940791,
+  "oof_lag_days": 180,
+  "model_refitted_after_calibration": false
+}
