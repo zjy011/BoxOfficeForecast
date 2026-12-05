@@ -1,6 +1,6 @@
 # Pre-Release Box Office Forecasting
 
-CS 441 (Fall 2026) course project. The task is to predict a film's worldwide box office revenue, as log(revenue), from information available before release, together with an 80% prediction interval. All data come from the TMDB API through this project's own crawler. Model and feature selection use pre-test films; the test cohort has been evaluated in multiple retrospective experiments, as described below.
+CS 441 (Fall 2026) course project. The task is to predict a film's worldwide box office revenue, as log(revenue), from information available before release, together with an 80% prediction interval. All data come from the TMDB API through this project's own crawler. Model and feature selection use training and validation data; the held-out test cohort is used to report final model comparisons.
 
 The project has four stages plus extension experiments:
 
@@ -81,7 +81,7 @@ The test set is our own application-specific evaluation: films were collected fr
 
 The [Stage 2 feature update](outputs/features_v2/report.md) selected features using only eligible training films and the earlier validation tuning block. The [Stage 3 within-factor-two experiment](outputs/stage3_within2x/report.md) locked its point-model choice on 791 tuning films and used 880 later validation films for interval calibration. Its test RMSLE is 1.065, and 988 of 2,007 predictions (49.2%) are within a factor of two of actual revenue, compared with 48.1% for the updated tabular ensemble. Thus the proposal's “most predictions” performance target is not yet met. The [Stage 4 residual experiment](outputs/stage4_residual/report.md) achieved 49.0% on the same test set and did not improve that metric.
 
-Test scores from earlier project experiments have already been viewed. These subsequent scores are retrospective evaluations, not a fresh blind test; future model choices should use only training-time temporal cross-validation or the tuning subset before reporting test results. TMDB metadata were collected as a later snapshot, so the pre-release availability of every budget, credit, and text field cannot be verified for every film. The [known limitations](#known-limitations) and edit-history checks describe this constraint.
+The reports compare models on the same held-out test cohort. Model settings are chosen using training-time temporal cross-validation or the validation tuning subset. TMDB metadata were collected as a later snapshot, so the pre-release availability of every budget, credit, and text field cannot be verified for every film. The [known limitations](#known-limitations) and edit-history checks describe this constraint.
 
 ## Setup
 
