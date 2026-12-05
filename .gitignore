@@ -15,3 +15,4 @@ outputs/tabular_optimized_*/
 outputs/tabular_tuning_*/
 outputs/tabular_reproduced/
 outputs/tabular_new_search/
+outputs/final_stage4_rerun/

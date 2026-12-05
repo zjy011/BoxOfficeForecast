@@ -18,7 +18,16 @@ sys.path.insert(0, str(ROOT))
 def verify_inputs(expected, root=ROOT):
     for name, digest in expected.items():
         path = root / name
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        if not path.is_file():
+            raise ValueError(f'Input snapshot mismatch: {name}. Use the feature snapshot recorded in the bundle.')
+        content = path.read_bytes()
+        hashes = {hashlib.sha256(content).hexdigest()}
+        # Git may check text files out with CRLF when core.autocrlf=true.  The
+        # release manifests record canonical LF blob bytes, so accept that
+        # byte-equivalent checkout without weakening content verification.
+        if path.suffix.lower() in {'.csv', '.json', '.md', '.txt', '.py'}:
+            hashes.add(hashlib.sha256(content.replace(b'\r\n', b'\n')).hexdigest())
+        if digest not in hashes:
             raise ValueError(f'Input snapshot mismatch: {name}. Use the feature snapshot recorded in the bundle.')
 
 

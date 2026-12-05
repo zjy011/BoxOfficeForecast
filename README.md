@@ -31,7 +31,7 @@ BoxOfficeForecast/
 │   ├── feature_engineering.py   # stage 2: candidate features + leakage checks
 │   ├── feature_analysis.py      # stage 2: feature statistics and feature-group selection
 │   ├── tabular_models.py        # stage 3: linear baseline, Ridge, random forest, LightGBM, LightGBM quantile
-│   ├── text_and_knn.py          # stage 4: text-only Ridge, LightGBM + text PCA, KNN, then evaluate.py
+│   ├── text_and_knn.py          # stage 4: text-only Ridge, histogram boosting + text PCA, KNN, then evaluate.py
 │   └── extensions.py            # extension experiments E1-E7
 ├── evaluate.py                  # unified evaluation -> outputs/model_comparison.{csv,md}
 ├── compute_text_embeddings.py   # fills the sentence-embedding cache for films that are not in it
@@ -113,9 +113,9 @@ python scripts/feature_analysis.py
 # Stage 3: tabular models
 python scripts/tabular_models.py
 
-# Stage 4: text features, KNN and unified evaluation (calls evaluate.py at the end)
+# Stage 4: official proposal protocol, text features, KNN and unified evaluation
 python compute_text_embeddings.py        # only if films are missing from the embedding cache
-python scripts/text_and_knn.py
+python scripts/text_and_knn.py --jobs 4 --output-dir outputs/final_stage4_rerun
 
 # Extensions (needs the stage 3 and 4 outputs)
 python data_retrieval/tmdb_crawler.py --budget-history                   # input of E6
@@ -338,12 +338,13 @@ The interval width is the median ratio of the upper to the lower bound. The val 
 ## Stage 4: Text features, KNN and unified evaluation (`scripts/text_and_knn.py`)
 
 - **Text representation** (`src/text.py`): all-mpnet-base-v2 sentence embeddings of "title:tagline:overview" (768 dimensions), cached in `data/raw/text_embedding_cache_mpnet.npz`, which covers all 13,379 films in `data/splits`.
-- **Text-only Ridge** on the 768-dimensional embeddings. Search: alpha in {10, 100, 1000, 10000, 100000}; selected alpha = 1000, CV RMSLE 1.469 (`search_ridge_text_only.csv`, `outputs/predictions/ridge_text_only.*`).
-- **LightGBM on tabular features + a PCA of the embeddings** (PCA fitted on the training split). The number of components k in {0, 2, 4, 8, 16, 32} is selected by rolling CV together with num_leaves and min_child_samples; the learning rate and subsampling are taken from `lgbm_tabular`. k = 0 means no text, so the CV decides whether text is used. A tabular + text model and its quantile version are always written for the text ablation.
-- **KNN regression**: distance on standardized tabular features plus the standardized text PCA columns multiplied by a weight w_text; the number of neighbors, the weighting and w_text (0 = tabular only) are selected by rolling CV.
-- At the end, `evaluate.py` computes RMSLE, within-2x accuracy, interval coverage and width for every file in `outputs/predictions/` and writes `outputs/model_comparison.{csv,md}`.
+- **Text-only Ridge** on the 768-dimensional embeddings. The early-validation tuning block selects alpha = 1000. Its final test RMSLE is 1.624 and 30.4% of predictions are within 2x.
+- **Histogram gradient boosting on tabular features + a PCA of the embeddings** (PCA fitted on the official fit rows only). The number of components and tree settings are selected on the early-validation tuning block. k = 0 is included so the tuning comparison explicitly decides whether text helps.
+- **KNN regression**: distance on standardized tabular features plus standardized text PCA columns multiplied by a weight w_text; the early-validation tuning block selects 30 distance-weighted neighbors and w_text = 1. Its test RMSLE is 1.250.
+- The tabular+text boosting model selects 32 PCA components and has test RMSLE 1.101. Text helps slightly on the tuning block, but neither text model beats the official tabular ensemble (test RMSLE 1.065).
+- At the end, `evaluate.py` computes RMSLE, within-2x accuracy, interval coverage and width for all copied official and new predictions and writes the comparison inside the requested output directory.
 
-Files written by `text_and_knn.py`: `data/features/{train,val,test}_text.csv`, predictions `lgbm_tabular_text`, `lgbm_quantile_tabular_text`, `knn`, search tables `search_lgbm_tabular_text.csv` and `search_knn.csv`.
+Files written by `text_and_knn.py`: `<output>/features/{train,val,test}_text.csv`, predictions `ridge_text_only`, `histgb_tabular_text`, `knn`, search tables `search_histgb_tabular_text.csv` and `search_knn.csv`, and the unified model comparison/report.
 
 ## Extension experiments (`scripts/extensions.py`)
 
