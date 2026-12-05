@@ -1,0 +1,17 @@
+{
+  "group": "tabular",
+  "interval": "split-conformal (val)",
+  "protocol": "proposal_chronological_70_15_15",
+  "selection_metric": "within_2x",
+  "RMSLE_guardrail": 0.02,
+  "strategy": {
+    "model": "lgbm_quantile_tabular",
+    "offset": -0.1,
+    "kind": "single"
+  },
+  "n_fit": 9143,
+  "n_calibration": 880,
+  "conformal_q_log": 1.2953191616301645,
+  "test_labels_used_for_selection": false,
+  "model_refitted_after_calibration": false
+}
