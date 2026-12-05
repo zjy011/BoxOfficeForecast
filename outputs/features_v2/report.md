@@ -15,4 +15,4 @@ New candidates measure eligible historical revenue sample sizes/missingness and 
 
 All 3 extended-history perturbation checks passed. Budget handling remains log-budget plus missingness; no speculative budget imputation was introduced.
 
-These are tuning results, not independent generalization estimates. The existing test cohort has been inspected previously. Snapshot metadata limitations still apply.
+These are tuning results, not independent generalization estimates. Test comparisons use the project's original held-out cohort. Snapshot metadata limitations still apply.

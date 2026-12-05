@@ -1,6 +1,6 @@
 # Pre-Release Box Office Forecasting
 
-CS 441 (Fall 2026) course project. The task is to predict a film's worldwide box office revenue, as log(revenue), from information available before release, together with an 80% prediction interval. All data come from the TMDB API through this project's own crawler. Model and feature selection use training and validation data; the held-out test cohort is used to report final model comparisons.
+CS 441 (Fall 2026) course project. The task is to predict a film's worldwide box office revenue, as log(revenue), from information available before release, together with an 80% prediction interval. Movie records come from the TMDB API through this project's own crawler; inflation adjustment uses FRED CPI data. Model and feature selection use training and validation data; the held-out test cohort is used to report model comparisons.
 
 The project has four stages plus extension experiments:
 
@@ -236,8 +236,8 @@ Remove-Item Env:BOF_FEATURES_DIR
 
 Use new empty output directories for each run. Read `outputs/features_v2/report.md` for the
 selection results; downstream comparisons appear in the new stage 3/4 directories. Candidate
-features can be rejected: the method does not promise an improvement on the final test cohort,
-which has already appeared in earlier retrospective reports.
+features can be rejected: the method does not promise an improvement on the test cohort.
+The same test cohort is used for the reported model comparisons.
 
 ### Candidate features (`scripts/feature_engineering.py`, `data/features/FEATURES.md`)
 

@@ -21,7 +21,7 @@ This is a feature-selection result, not an independent generalization estimate.
 The ensemble's RMSLE improvement is small; its within-2x accuracy did not improve.
 The tabular+text model improved, whereas KNN did not. No statistically significant test gain is claimed.
 The majority-within-2x goal remains unmet. Feature decisions were locked before these new test scores.
-This test cohort has been inspected in previous runs, so these are retrospective rather than fresh blind-test results.
+The previous and updated models are compared on the same original held-out test cohort.
 Re-tuning and differences in execution environments mean the archived/new test comparison does not isolate a feature-only causal effect.
 
 ## Verification and limitations

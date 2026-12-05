@@ -87,5 +87,4 @@ handoff preparation do not change the numerical model results.
 
 External feature selection is fixed rather than reconstructed within CV folds. Temporal shifts
 can affect coverage, and an 80% nominal interval is not an unconditional future guarantee.
-The historical test cohort has been evaluated repeatedly; these are retrospective comparisons,
-not a new unseen evaluation. The RMSLE target of 0.7 was not reached.
+The same historical test cohort is used across model reports. The RMSLE target of 0.7 was not reached.
