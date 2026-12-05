@@ -110,5 +110,5 @@ settings minimize development RMSLE; quantiles minimize their respective pinball
 The later exploratory model benchmark did not justify replacing the selected LightGBM.
 Unselected implementations and local experiment histories are excluded from this handoff.
 
-External feature vocabularies/selection are fixed inputs, and historical test scores have been
-viewed repeatedly. Current results are retrospective; time shifts can affect future interval coverage.
+External feature vocabularies/selection are fixed inputs. The same test cohort appears in
+several model reports, and time shifts can affect future interval coverage.

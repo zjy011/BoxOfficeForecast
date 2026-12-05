@@ -21,7 +21,7 @@ Validation is divided at its midpoint release date, 2018-08-22. Films released o
 
 The tuning subset selected a blend of 75% LightGBM and 25% Ridge in log space before test evaluation. Its test RMSLE is 1.065. Standalone LightGBM has test RMSLE 1.089 and 47.2% within a factor of two, compared with 1.061 and 48.8% in the previous run that used earlier validation records for fitting. The comparison changes both the training population and tuning procedure. Quantile LightGBM with CQR has 77.8% test interval coverage against the nominal 80% target.
 
-The validation columns summarize all original validation predictions for diagnostic use. This population includes tuning and calibration films, so the reported validation point metrics are not independent model assessments. The source feature representation and upstream selection are fixed inputs. Separate tuning and calibration roles apply to this tabular run. The test cohort has appeared in previous retrospective comparisons.
+The validation columns summarize all original validation predictions for diagnostic use. This population includes tuning and calibration films, so the reported validation point metrics are not independent model assessments. The source feature representation and upstream selection are fixed inputs. Separate tuning and calibration roles apply to this tabular run. The same original test cohort is used in the model comparison reports.
 
 Run from the repository root to reproduce the search and fit:
 
