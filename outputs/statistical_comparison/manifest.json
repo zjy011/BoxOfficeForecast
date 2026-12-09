@@ -1,0 +1,32 @@
+{
+  "n_test": 2007,
+  "resamples": 20000,
+  "seed": 441,
+  "pairs": [
+    [
+      "lr_baseline",
+      "ensemble_tabular"
+    ],
+    [
+      "ensemble_tabular",
+      "ensemble_within2x"
+    ],
+    [
+      "ensemble_within2x",
+      "ensemble_residual"
+    ],
+    [
+      "ensemble_tabular",
+      "ensemble_residual"
+    ]
+  ],
+  "family_size": 8,
+  "analysis": "post-hoc; no model/feature selection",
+  "inputs_sha256": {
+    "outputs\\stage4_residual\\predictions\\lr_baseline.csv": "f12687f28b451fc4836fe64f21ee36e99392b038558b6b9bc25fa12551a55888",
+    "outputs\\stage4_residual\\predictions\\ensemble_tabular.csv": "d70aaa75d5ef9ebc8dd08270259f683186d860ec163e6b8f167179e97c3c5db3",
+    "outputs\\stage4_residual\\predictions\\ensemble_within2x.csv": "6727589d603f8afb13dac287438457786d58b651d60fc0c95ee9703dd507044c",
+    "outputs\\stage4_residual\\predictions\\ensemble_residual.csv": "8708e5631cd789c52852ab46642517635e5e640670996765f70df767bd7f53fa"
+  },
+  "script_sha256": "6a8cb09ac76de83c163bc950be9d2c752eb30013fec4a9005a9faf08c6ef7116"
+}
