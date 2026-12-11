@@ -1,227 +1,227 @@
 # Pre-Release Box Office Forecasting
 
-CS 441 final project: predict worldwide movie revenue and an 80% target prediction interval from movie metadata and text. Records were collected through our TMDB crawler; FRED CPI data provide inflation adjustments. The repository contains current experiments, saved predictions, and historical runs.
+CS 441 final project. The application helps an independent theater decide which upcoming releases to book and how many screens to give them, by predicting each film's worldwide box office revenue before release, together with an 80% prediction interval. All data were collected with our own TMDB crawler; FRED CPI data are used for inflation adjustment. Films are sorted by release date and the most recent 15% form the test set. Results apply to films with a worldwide gross of at least $1 million.
 
-| Stage | Content | Current entry points |
+## Pipeline
+
+One pipeline produces every result in this repository. `python run_pipeline.py --jobs 4` runs all steps in order and writes each step's console output to `outputs/logs/`.
+
+| Step | Script | Output |
 |---|---|---|
-| 1 | Data collection and cleaning | `tmdb_crawler.py`, `build_dataset.py`, `data_checks.py` |
-| 2 | Feature engineering and selection | `src/features.py`, `scripts/improve_features.py` |
-| 3 | Tabular models and within-2x optimization | `optimize_tabular.py`, `optimize_within2x.py` |
-| 4 | Text, KNN and residual correction | `text_and_knn.py`, `residual_correction.py` |
-| Analysis | Paired statistical comparison | `statistical_comparison.py` |
+| Stage 1: crawl TMDB | `data_retrieval/tmdb_crawler.py` | `data/raw/` |
+| Stage 1: clean and split | `data_retrieval/build_dataset.py` | `data/splits/`, `data/DATA.md`, `data/cleaning_log.json` |
+| Stage 1: data checks | `scripts/data_checks.py` | `outputs/analysis/` (revenue threshold, start year, run length, stop rule) |
+| Stage 2: candidate features | `scripts/feature_engineering.py` | `data/features/` (101 candidate features) |
+| Stage 2: feature-group analysis | `scripts/feature_analysis.py` | `data/features/selected_features.json`, `outputs/analysis/` |
+| Stage 2: final feature selection | `scripts/improve_features.py` | `outputs/features_v2/` (105 selected features) |
+| Stage 3: tabular models | `scripts/optimize_tabular.py` | `outputs/tabular_features_v2/` |
+| Stage 3: within-2x method | `scripts/optimize_within2x.py` | `outputs/stage3_within2x/` |
+| Stage 4: text and KNN | `scripts/text_and_knn.py` | `outputs/stage4_features_v2/` |
+| Stage 4: residual correction | `scripts/residual_correction.py` | `outputs/stage4_residual/` |
+| Analysis: paired statistics | `scripts/statistical_comparison.py` | `outputs/statistical_comparison/` |
+| Analysis: budget availability | `scripts/budget_availability.py` | `outputs/budget_availability/` |
+| Analysis: model without budgets | `scripts/budget_free_model.py` | `outputs/budget_free/` |
+| Analysis: error breakdown | `scripts/error_analysis.py` | `outputs/error_analysis/` |
+
+Shared code is in `src/` (configuration, record schema, features, text embeddings, model protocol, metrics); `evaluate.py` computes the metrics of a predictions directory; `compute_text_embeddings.py` adds sentence embeddings for films missing from the cache.
 
 ## Directory structure
 
 ```text
 BoxOfficeForecast/
-├── data_retrieval/       # TMDB crawler and dataset cleaning
-├── src/                  # Shared feature, model, protocol and metric functions
-├── scripts/              # Current and historical experiment entry points
-├── tests/                # Leakage, temporal protocol, handoff and statistics
+├── run_pipeline.py           # runs the complete pipeline
+├── data_retrieval/           # TMDB crawler, cleaning and chronological split
+├── src/                      # shared configuration, features, protocol and metrics
+├── scripts/                  # one script per pipeline step (see the table above)
+├── tests/                    # leakage and temporal-protocol checks
+├── evaluate.py, compute_text_embeddings.py
+├── requirements.txt, requirements-embeddings.txt
 ├── data/
-│   ├── raw/              # Raw crawl, CPI, edit histories and MPNet cache
-│   ├── splits/           # Original train/val/test CSVs
-│   └── features/         # Original 101-feature handoff
-├── outputs/
-│   ├── features_v2/      # Current feature candidates, 105-feature selection, reports
-│   ├── tabular_features_v2/  # Current tabular training and predictions
-│   ├── stage4_features_v2/   # Direct text/KNN comparisons
-│   ├── stage3_within2x/      # Within-2x extension
-│   ├── stage4_residual/     # Residual correction
-│   ├── statistical_comparison/  # Paired inference CSVs and input fingerprints
-│   ├── tabular_proposal/  # Earlier proposal-protocol handoff
-│   ├── final_stage4/      # Earlier text/KNN handoff
-│   ├── tabular_legacy/    # Archived alternative fitting population
-│   └── analysis/, predictions/, figures/, logs/  # Earlier evidence
-├── evaluate.py
-├── compute_text_embeddings.py
-├── run_experiments.py    # Legacy orchestrator; not the current reproduction command
-├── compare_runs.py       # Legacy controlled-run comparison
-├── requirements.txt
-├── requirements-embeddings.txt
-├── TABULAR_MODELS.md     # Earlier handoff documentation
-└── README.md
+│   ├── raw/                  # crawl (not committed), CPI, edit histories, sentence-embedding cache
+│   ├── splits/               # cleaned train / val / test films
+│   ├── features/             # 101 candidate features
+│   ├── DATA.md, cleaning_log.json
+└── outputs/
+    ├── analysis/             # Stage 1 data checks and Stage 2 feature-group analysis
+    ├── logs/                 # console output of the Stage 1 steps
+    ├── features_v2/          # Stage 2: final 105-feature bundle and selection evidence
+    ├── tabular_features_v2/  # Stage 3: tabular models (+ tabular_features_v2_run.log)
+    ├── stage3_within2x/      # Stage 3: within-2x method
+    ├── stage4_features_v2/   # Stage 4: text and KNN models (+ stage4_features_v2_run.log)
+    ├── stage4_residual/      # Stage 4: residual correction
+    ├── statistical_comparison/
+    ├── budget_availability/
+    ├── budget_free/
+    └── error_analysis/
 ```
 
-## Current handoff and output files
+The model directories (`tabular_features_v2/`, `stage3_within2x/`, `stage4_features_v2/`, `stage4_residual/`) contain the predictions (`predictions/`, nominal USD, joined by `split` + `tmdb_id`), the locked choices (`selection.json`) and a `manifest.json` with input hashes; the first three also record the package versions (`requirements-lock.txt`). The analysis directories contain their CSV tables and a `report.md`.
 
-| Location | Purpose |
-|---|---|
-| `data/raw/`, `data/splits/` | Raw/support data and original cleaned splits |
-| `data/features/` | Original feature handoff for compatibility |
-| `outputs/features_v2/` | Current feature bundle, tuning evidence, leakage checks and reports |
-| `outputs/tabular_features_v2/` | Updated tabular training, predictions and audits |
-| `outputs/stage4_features_v2/` | Updated direct text/KNN comparison |
-| `outputs/stage3_within2x/` | Latest within-2x-focused extension |
-| `outputs/stage4_residual/` | Latest residual-correction comparison |
-| `outputs/statistical_comparison/` | Paired statistics, CSVs and fingerprints |
-| `src/`, `scripts/`, `data_retrieval/` | Shared functions and execution scripts |
-| `tests/` | Leakage, temporal-protocol, handoff and statistical checks |
+## Setup and how to run
 
-Current models use the 105-feature handoff. Results and conclusions are collected in the Results section below; older experiments are labeled separately.
-
-## Setup
-
-Use the same Python environment to install and run packages. On macOS, install OpenMP if LightGBM needs it (`brew install libomp`). `requirements.txt` lists minimum dependencies; saved run-specific `requirements-lock.txt` files record different training environments.
-
-```powershell
-# From the repository root, using the intended Python interpreter:
-python -m pip install -r requirements.txt
-python -m pytest tests -q
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest tests -q      # 44 tests
 ```
 
-The latest local suite passed **64 tests**, including statistical-comparison tests. `requirements-embeddings.txt` is needed only to calculate missing embeddings; the supplied cache covers this dataset.
+On macOS, LightGBM may need OpenMP (`brew install libomp`). `requirements-embeddings.txt` is only needed to embed films that are not in `data/raw/text_embedding_cache_mpnet.npz`; the cache covers every film in the dataset.
 
-## How to run each stage
+The crawler reads a TMDB API Read Access Token from the variable `TMDB_API_TOKEN` in a `.env` file at the project root. The raw crawl (`data/raw/tmdb_movies.jsonl`, 40,759 films, 690 MB) is not committed; everything from the cleaned splits on is in the repository.
 
-### Reproduce models from the supplied 105-feature bundle
-
-All output directories below must be **new and empty**. These PowerShell commands preserve current reports and use the feature path explicitly required by the current residual script.
-
-```powershell
-$env:BOF_FEATURES_DIR = (Resolve-Path outputs/features_v2/features).Path
-
-python scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_reproduction
-python scripts/text_and_knn.py --jobs 4 --tabular-dir outputs/tabular_reproduction --output-dir outputs/text_reproduction
-python scripts/optimize_within2x.py --jobs 4 --base-dir outputs/tabular_reproduction --output-dir outputs/within2x_reproduction
-python scripts/residual_correction.py --tabular-dir outputs/tabular_reproduction --stage3-dir outputs/within2x_reproduction --output-dir outputs/residual_reproduction
-
-Remove-Item Env:BOF_FEATURES_DIR
+```bash
+python data_retrieval/tmdb_crawler.py --start-year 1980 --end-year 2026   # crawl (resumable)
+python data_retrieval/tmdb_crawler.py --budget-history                   # budget edit histories (test films)
+python data_retrieval/tmdb_crawler.py --revenue-history 300              # revenue edit histories (validation sample)
+python data_retrieval/tmdb_crawler.py --stop-rule-check 12               # crawler stop-rule check
+python run_pipeline.py --jobs 4                                          # every step after the crawl
 ```
 
-On bash/zsh, use `export BOF_FEATURES_DIR="$PWD/outputs/features_v2/features"`, run the same Python commands, then `unset BOF_FEATURES_DIR`. Training/search is CPU-based and takes time. Different package versions and numerical execution can change results.
+`run_pipeline.py` sets `BOF_FEATURES_DIR=outputs/features_v2/features` for Stages 3 and 4. From `improve_features.py` on, each step refuses to write into an existing non-empty directory, so move the saved results elsewhere before a full rerun. Single steps can also be run on their own, e.g. `BOF_FEATURES_DIR=outputs/features_v2/features python scripts/optimize_tabular.py --jobs 4 --output-dir <new directory>`.
 
-### Rebuild feature candidates separately
-
-```powershell
-Remove-Item Env:BOF_FEATURES_DIR -ErrorAction SilentlyContinue
-python scripts/improve_features.py --jobs 4 --output-dir outputs/features_v2_rebuilt
-```
-
-This creates a new bundle without changing original inputs. Compare its manifest/tuning evidence before use. The current residual script explicitly expects `outputs/features_v2/features`; using an alternative feature location there requires a corresponding code/configuration change. Do not overwrite supplied files while reproducing archived runs.
-
-### Statistical analysis without training
-
-```powershell
-python scripts/statistical_comparison.py --output-dir outputs/statistical_comparison_reproduction --resamples 20000
-```
-
-By default this reads `outputs/stage4_residual/predictions/`. `--input-dir` accepts a compatible new residual-run directory of prediction CSVs. Films are aligned and checked against the original test cohort. Saved results are in [paired comparisons](outputs/statistical_comparison/paired_comparisons.csv) and [individual model metrics](outputs/statistical_comparison/model_metrics.csv).
+**Environment.** The saved results were produced on team members' machines; each training directory records its package versions in `requirements-lock.txt` (`tabular_features_v2/` and `stage4_features_v2/`: scikit-learn 1.5.1, pandas 2.2.2; `stage3_within2x/`: scikit-learn 1.9.1, pandas 3.1.1). The complete pipeline was rerun with the versions in `requirements.txt`. The data splits are identical, and from the saved feature bundle every final model (tabular ensemble, within-2x method, residual correction) and every LightGBM, Ridge, KNN and text-only model reproduces the saved test predictions (relative difference below 1e-6). Two results depend on the package versions. With another scikit-learn version, the random forest and the histogram-boosting text model select different hyperparameters; the random forest has weight 0 in the ensemble, so the final models do not change. With another pandas version, tied production companies are ordered differently in the one-hot vocabulary, which changes which borderline feature groups `feature_analysis.py` keeps: in the saved run, removing `company_onehot` or `hist_director` changed the cross-validated RMSLE by +0.0008 and +0.0031 (95% intervals [-0.0028, +0.0044] and [-0.0013, +0.0073], `outputs/analysis/group_ablation.csv`) and both were kept; with pandas 3.1.1, removing `company_onehot` changed it by -0.0010 and both groups were removed (68 instead of 101 features).
 
 ## Stage 1: Data collection and cleaning
 
-### Collection
+`tmdb_crawler.py` queries TMDB month by month for theatrical releases sorted by revenue and downloads each film's details, credits, keywords and release dates; within a month it stops after the first page on which no film has revenue. The crawl of 2026-11-17 contains 40,759 films. `build_dataset.py` applies the inclusion rules (`data/cleaning_log.json`):
 
-`data_retrieval/tmdb_crawler.py` retrieves movie records and optional edit histories. `build_dataset.py` normalizes, cleans, deduplicates, adjusts inflation, and splits chronologically. `scripts/data_checks.py` contains earlier data-rule checks; evidence is saved in `outputs/analysis/`, separately from the latest model-selection experiments.
+| Rule | Films removed / values set to missing |
+|---|---:|
+| No release date | 65 |
+| Status is not Released | 8 |
+| Worldwide revenue below $1,000,000 (nominal) | 27,154 |
+| Released less than 180 days before the crawl (run may not be finished) | 153 |
+| Duplicates | 0 |
+| Budget below $1,000 set to missing (film kept) | 4,115 |
+| Runtime <= 0 set to missing (film kept) | 111 |
 
-### Cleaning rules and chronological split
+13,379 films remain, sorted by release date and split 70 / 15 / 15, with the most recent 15% as the test set:
 
-The raw crawl contains **40,759** records; **13,379** movies remain after cleaning. The test set was constructed using our own crawler and inclusion rules. Revenue labels are the values recorded by TMDB; no additional movie-revenue labels were manually annotated.
-
-| Original split | Movies | Release dates |
+| Split | Films | Release dates |
 |---|---:|---|
-| Train | 9,365 | 1980-01-08–2016-07-21 |
-| Validation | 2,007 | 2016-07-21–2021-08-12 |
-| Test | 2,007 | 2021-08-12–2026-05-21 |
+| Train | 9,365 | 1980-01-08 to 2016-07-21 |
+| Validation | 2,007 | 2016-07-21 to 2021-08-12 |
+| Test | 2,007 | 2021-08-12 to 2026-05-21 |
 
-Cleaning removes missing release dates, records that do not satisfy the release-status rule, nominal revenue below $1 million, films released less than 180 days before the snapshot, and duplicates. Budgets below $1,000 and non-positive runtimes are treated as missing.
+Budgets and revenues are converted to October 2026 dollars with the US CPI of the release month; predictions are converted back to nominal dollars for evaluation. Revenue labels are TMDB's values; no labels were added by hand.
 
-## Stage 2: Feature engineering and feature analysis
+### Data checks
 
-**This stage converts movie information into numerical inputs and compares which information to retain. It delivers feature tables for training, validation and test, together with the names of the 105 selected features.**
+`scripts/data_checks.py` gives the evidence for the cleaning rules (`outputs/analysis/`): the $1 million threshold was chosen among $1K / $10K / $100K / $1M on pre-test films (`revenue_threshold_val.csv`); the other files check the start year, the 180-day rule (`run_length.csv`, `revenue_history_summary.csv`), small budget values and the crawler's stop rule.
 
-### Processing
+## Stage 2: Feature engineering and selection
 
-1. **Prepare basic movie information.** Convert budget, runtime, genres, languages and release dates into numerical features. Encoding rules for genres and languages are established using only the 9,143 movies actually used for fitting, then reused for validation and test.
-2. **Exclude information that may only be known after release.** Popularity, ratings, vote counts and keywords are not model inputs. Actual revenue is the prediction target and must not be used as an input.
-3. **Use only past movies' revenues.** Actor, director and other historical statistics use movies released at least 180 days earlier, excluding the target movie, same-day movies and future movies. For example, a forecast for a July 2020 release cannot use its own revenue or the revenue of a 2021 movie.
-4. **Record how much evidence supports historical performance.** Alongside mean and maximum historical revenue, record how many eligible revenue observations are available and whether history is missing. This lets a model distinguish a statistic based on one observation from one based on many.
-5. **Select features using validation data.** Fit a fixed-configuration LightGBM on 9,143 movies and compare its predictions on 791 early-validation movies. The remaining validation data are reserved for interval calibration; test data do not participate in feature selection.
+### Candidate features
 
-### Comparison results
+1. **Candidate features** (`feature_engineering.py`): budget, runtime, release-date components, genres, languages, countries, production companies, cast and crew counts, collection membership, simple text indicators, and the past revenue of the cast, writers, directors, companies and collection. Popularity, ratings, vote counts and keywords are excluded because they reflect activity after release.
+2. **Only past revenue is used.** Historical statistics use films released at least 180 days earlier; the target film, same-day films and later films are excluded. A perturbation test confirms that changing later films' revenue leaves earlier films' features unchanged (`data/features/leakage_checks.csv`).
 
-The validation error below is **RMSLE used for feature selection; lower is better**. It is not the final test score.
+### Feature analysis
 
-| Configuration | Features | Validation RMSLE |
+3. **Feature-group analysis** (`feature_analysis.py`): correlation, mutual information, permutation importance and group ablation on pre-test films; its selection is the reference set of 101 features for the next step.
+4. **Final selection** (`improve_features.py`): encodings are fitted on the 9,143 fit films only, the number of eligible past-revenue observations and missing-history flags are added, and feature groups are removed if the early-validation RMSLE improves by at least 0.001 (at most 3 removals). It removed `hist_director` and `homepage`. Test and calibration labels are not used.
+
+| Configuration (`outputs/features_v2/feature_comparison.csv`) | Features | Early-validation RMSLE |
 |---|---:|---:|
-| Original features, used as the reference | 101 | 0.9608 |
-| Establish encoding rules using official fitting data only | 101 | 0.9597 |
-| Add eligible historical-revenue counts and missingness flags | 111 | 0.9582 |
-| Additionally try historical-mean correction | 116 | 0.9574 |
-| **Further select from the 111-column configuration; final choice** | **105** | **0.9504** |
+| Reference features from step 3 | 101 | 0.9608 |
+| Encodings fitted on fit films only | 101 | 0.9597 |
+| + past-revenue counts and missing-history flags | 111 | 0.9582 |
+| + shrunken historical means (not selected) | 116 | 0.9574 |
+| **Final: 111 columns minus `hist_director` and `homepage`** | **105** | **0.9504** |
 
-## Stage 3: Tabular models and within-2x optimization
+## Stage 3: Tabular models
 
-### Models and objectives
+### Protocol
 
-`scripts/optimize_tabular.py` trains the linear baseline, Ridge, random forest, LightGBM, a log-space ensemble and CQR-calibrated quantile LightGBM under the current time protocol. Updated 105-feature results are in **`outputs/tabular_features_v2/`**. The selected ensemble is 75% LightGBM and 25% Ridge in log space.
+The original splits are kept, and the validation split is divided into two roles:
 
-`scripts/optimize_within2x.py` maximizes early-validation within-2x subject to tuning RMSLE staying within 0.02 of the best tuning RMSLE. Its identifier is `ensemble_within2x`, but the selected strategy was a **single quantile-LightGBM point prediction with log-space offset −0.1**, not necessarily a multi-model blend. See [within-2x report](outputs/stage3_within2x/report.md).
-
-### Model-selection and calibration protocol
-
-The current model protocol preserves these splits but separates the roles:
-
-| Role | Movies | Use |
+| Role | Films | Use |
 |---|---:|---|
-| Eligible fit | 9,143 | Fit models and learned feature transformations |
-| Early-validation tuning | 791 | Select features, parameters, weights and correction settings |
-| Late-validation calibration | 880 | Calibrate intervals after selection |
-| Test | 2,007 | Report locked-model results |
+| Fit | 9,143 | Fit models and feature encodings |
+| Early-validation tuning | 791 | Select features, hyperparameters, ensemble weights and strategies |
+| Late-validation calibration | 880 | Calibrate prediction intervals after every choice is locked |
+| Test | 2,007 | Evaluate the locked models |
 
-The 180-day label rule excludes 222 original training films and 336 validation films from the corresponding fitting/tuning/calibration roles. Calibration starts on **2018-08-22**; test starts on **2021-08-12**. Models are not refitted after calibration. Each run saves exact roles and boundary audits in `split_membership.csv`, `protocol.json`, and `time_audit.csv`.
+The 180-day label rule excludes 222 training and 336 validation films from these roles (their revenue would not have been final at the next boundary). Calibration starts on 2018-08-22 and the test period on 2021-08-12. Models are not refitted after calibration. Each run records the roles and boundary checks in `split_membership.csv`, `protocol.json` and `time_audit.csv`.
 
-Validation prediction files contain all original 2,007 validation films, including tuning/calibration records; their aggregate metrics are diagnostic, not independent final assessments. Join prediction files by **`split` + `tmdb_id`**. `y_true`, `y_pred`, `lo`, and `hi` are nominal USD.
+### Models and selected hyperparameters
 
-### Selected hyperparameters
+`optimize_tabular.py` trains a linear-regression baseline on budget, genre and release timing (fixed by the proposal), Ridge, random forest, LightGBM, a log-space weighted ensemble of these three, and quantile LightGBM (10% / 50% / 90%) with conformalized (CQR) intervals; point models get split-conformal intervals. Hyperparameters are chosen on the tuning films (`outputs/tabular_features_v2/selection.json`):
 
-| Model | Selected parameters | Early-validation RMSLE |
+| Model | Selected parameters | Tuning RMSLE |
 |---|---|---:|
-| Ridge | `alpha=10` | 1.005188 |
-| Random forest | `n_estimators=300, min_samples_leaf=4, max_features=0.5, max_depth=16` | 0.985429 |
-| LightGBM | `num_leaves=31, min_child_samples=50, learning_rate=0.03, subsample=1.0, colsample_bytree=0.5, n_estimators=900` | 0.947767 |
+| Ridge | `alpha=10` | 1.0052 |
+| Random forest | `n_estimators=300, min_samples_leaf=4, max_features=0.5, max_depth=16` | 0.9854 |
+| LightGBM | `num_leaves=31, min_child_samples=50, learning_rate=0.03, subsample=1.0, colsample_bytree=0.5, n_estimators=900` | 0.9478 |
+| Ensemble | 75% LightGBM + 25% Ridge (selected because it beat the best single model by at least 0.001) | |
 
-## Stage 4: Text features, KNN and residual correction
+`optimize_within2x.py` targets the proposal's metric: it maximizes tuning within-2x accuracy while keeping tuning RMSLE within 0.02 of the best. The selected strategy (`ensemble_within2x`) is the quantile-LightGBM median prediction shifted by -0.1 in log space ([report](outputs/stage3_within2x/report.md)).
 
-`scripts/text_and_knn.py` reads cached **768-dimensional MPNet embeddings** of title, tagline and overview, with 100% cache coverage for all splits. It compares text-only Ridge, tabular + fit-only PCA histogram boosting, and standardized tabular/text KNN. Early validation selects settings; late validation calibrates frozen models. Updated direct-text results are in **`outputs/stage4_features_v2/`** and do not outperform the tabular ensemble on test RMSLE.
+## Stage 4: Text, KNN and residual correction
 
-`scripts/residual_correction.py` adds text/KNN residual corrections to the within-2x strategy. Chronological out-of-fold predictions provide residual training targets. Tuning selected text Ridge with correction strength 0.25; late validation calibrated its interval.
+`text_and_knn.py` uses 768-dimensional all-mpnet-base-v2 embeddings of title, tagline and overview (cache coverage 100%). It compares text-only Ridge (alpha = 1000), histogram gradient boosting on tabular features plus a PCA of the embeddings fitted on the fit films, and KNN on standardized tabular and text features (60 distance-weighted neighbors, text weight 1.0, 8 text components). For histogram boosting, tuning preferred k = 0 text components (no text); the reported text model keeps the best positive k = 8 as a text ablation.
 
-### Selected text settings
-
-In the updated 105-feature run, tuning preferred **k=0 (no text)** for histogram boosting. The reported text-ablation model deliberately retains the best positive dimension **k=8**, with learning rate 0.05, 300 iterations, 31 leaves, minimum leaf size 50, and L2 regularization 1.0. Its score must not be described as evidence that tuning chose text over no text.
-
-Text-only Ridge uses alpha=1000. KNN uses 60 distance-weighted neighbors, text weight 1.0 and eight text components.
+`residual_correction.py` corrects the within-2x predictions with a model of their residuals trained on chronological out-of-fold predictions; tuning selected a text Ridge correction with strength 0.25.
 
 ## Results
 
-All results below use the same original **2,007-film chronological test cohort**. The updated tabular ensemble has the lowest RMSLE among these reported models; the within-2x-focused method has the highest within-2x point estimate. These are retrospective comparisons on a repeatedly inspected cohort, not a fresh blind test.
+All models are evaluated on the same 2,007 test films. Within 2x is the share of predictions between 0.5 and 2 times the actual revenue; interval coverage is the share of actual revenues inside the 80% interval. Every model choice was locked on validation films (recorded in each `selection.json` as `chosen_without_test_or_calibration_labels` or `test_labels_used_for_selection: false`); the test set was scored more than once during development, e.g. to compare feature versions (`outputs/features_v2/final_comparison.csv`).
 
-Within-2x accuracy is the fraction of predictions between **0.5 and 2 times** actual revenue.
-
-| Model / saved identifier | Test RMSLE ↓ | Test within 2x ↑ | Test interval coverage |
+| Model (saved identifier) | Test RMSLE | Test within 2x | Interval coverage |
 |---|---:|---:|---:|
 | Linear baseline (`lr_baseline`) | 1.347 | 36.6% | 77.8% |
 | Ridge (`ridge_tabular`) | 1.088 | 46.6% | 79.7% |
 | Random forest (`rf_tabular`) | 1.112 | 45.7% | 79.2% |
 | LightGBM (`lgbm_tabular`) | 1.088 | 47.9% | 76.8% |
 | Quantile LightGBM + CQR (`lgbm_quantile_tabular`) | 1.087 | 48.0% | 78.8% |
-| Updated tabular ensemble (`ensemble_tabular`) | **1.063** | 48.1% | 77.8% |
-| Within-2x-focused method (`ensemble_within2x`) | 1.065 | **49.2%** | 79.3% |
-| Tabular + MPNet/PCA histogram boosting (`histgb_tabular_text`) | 1.085 | 47.3% | 77.4% |
-| Tabular/text KNN (`knn`) | 1.252 | 38.9% | 79.9% |
+| **Tabular ensemble (`ensemble_tabular`)** | **1.063** | 48.1% | 77.8% |
+| **Within-2x method (`ensemble_within2x`)** | 1.065 | **49.2%** | 79.3% |
+| Tabular + text, histogram boosting (`histgb_tabular_text`) | 1.085 | 47.3% | 77.4% |
+| Tabular + text KNN (`knn`) | 1.252 | 38.9% | 79.9% |
 | Text-only Ridge (`ridge_text_only`) | 1.624 | 30.4% | 78.7% |
 | Text residual correction (`ensemble_residual`) | 1.068 | 49.0% | 79.0% |
 
-### Conclusions
+Paired tests on the test films (`statistical_comparison.py`; 20,000 bootstrap resamples, Holm correction over 8 tests; `outputs/statistical_comparison/paired_comparisons.csv`):
 
-- **The tabular ensemble outperforms the simple baseline.** Test RMSLE decreases from **1.347 to 1.063**, and within-2x accuracy increases from **36.6% to 48.1%**. Both improvements remain detectable after multiplicity correction under the paired movie-level analysis assumptions.
-- **Optimizing the target metric increases the number of successful predictions.** Within-2x hits rise from **966 to 988**, reaching **49.23%**, a gain of **1.10 percentage points**. The unadjusted paired 95% interval is **[−0.45, +2.64] points**, with Holm-adjusted p = **0.876**, so additional independent data are needed to establish a reliable extra gain.
-- **Text experiments clarify the limits of additional information.** Neither direct text fusion nor residual correction exceeds the tabular ensemble's lowest RMSLE, indicating limited incremental value under the current data and methods. Relative to the within-2x-focused method, residual correction increases RMSLE by **0.00241**, with paired 95% interval **[0.00182, 0.00301]**; this detectable difference is small in absolute magnitude.
-- **The results illustrate the uncertainty of box-office prediction.** The best within-2x accuracy is close to our original target of half of predictions.
+- **The tabular ensemble is significantly better than the baseline:** RMSLE 1.347 -> 1.063 (difference -0.284, 95% interval [-0.319, -0.249]) and within-2x 36.6% -> 48.1% (+11.6 points [+9.1, +14.1]); both remain significant after Holm correction.
+- **The within-2x method is not significantly better than the ensemble:** within-2x hits rise from 966 to 988 (+1.1 points, 95% interval [-0.4, +2.6], Holm-adjusted p = 0.876).
+- **Text adds no measurable value:** the residual correction is slightly but significantly worse in RMSLE than the within-2x method it corrects (+0.0024 [+0.0018, +0.0030]) and not significantly different in within-2x accuracy; no text model has a lower test RMSLE than the tabular ensemble.
+
+`error_analysis.py` breaks down the test errors of the tabular ensemble, the within-2x method and the budget-free model by revenue range, budget availability, US production and release year ([report](outputs/error_analysis/report.md)).
+
+## Were the budgets available before release?
+
+All features come from one TMDB snapshot (2026-11-17), so a budget used as a feature may have been entered after the film's release. TMDB's change history records every edit with a timestamp. `tmdb_crawler.py --budget-history` collected the budget edits from 365 days before to 365 days after release for all 1,086 test films with a budget, and `budget_availability.py` classifies them and re-scores the two final models ([report](outputs/budget_availability/report.md)).
+
+| Budget entry time (test films with a budget) | Films | Share |
+|---|---:|---:|
+| Entered before release | 253 | 23.3% |
+| Entered after release | 631 | 58.1% |
+| Undetermined (no valid edit within 365 days of release) | 202 | 18.6% |
+
+Of the 253 budgets entered before release, 60.9% of the last pre-release values are within 5% of the snapshot value. The two final models were refitted with their locked parameters on the same 9,143 fit films (the refitted test predictions equal the saved ones) and re-scored on all 2,007 test films with stricter budget inputs; training data are unchanged. Changes are relative to the snapshot budgets, with 95% paired bootstrap intervals.
+
+| Model | Budgets used on the test set | Films with a budget | Test RMSLE | Test within 2x |
+|---|---|---:|---:|---:|
+| Tabular ensemble | Snapshot budgets | 1,086 | 1.063 | 48.1% |
+| Tabular ensemble | After-release budgets removed | 455 | 1.101 (+0.038 [+0.016, +0.058]) | 45.8% (-2.3 [-3.9, -0.6] pts) |
+| Tabular ensemble | Only verified pre-release budgets | 253 | 1.099 (+0.036 [+0.011, +0.060]) | 45.9% (-2.2 [-4.1, -0.3] pts) |
+| Within-2x method | Snapshot budgets | 1,086 | 1.065 | 49.2% |
+| Within-2x method | After-release budgets removed | 455 | 1.123 (+0.058 [+0.034, +0.082]) | 46.9% (-2.3 [-3.9, -0.8] pts) |
+| Within-2x method | Only verified pre-release budgets | 253 | 1.122 (+0.057 [+0.030, +0.084]) | 47.3% (-1.9 [-3.7, -0.1] pts) |
+
+**A model without budgets.** The entry time of training budgets cannot be checked: TMDB's change history starts on 2012-10-05, and 5,793 of the 6,800 training films with a budget (85.2%) were released before that date. `budget_free_model.py` therefore removes `log_budget` and `budget_missing` from the 105 features and re-runs the unchanged `optimize_tabular.py`, including its tuning ([report](outputs/budget_free/report.md)). Without budgets, tuning selects LightGBM alone (the best blend did not improve tuning RMSLE by the required 0.001), so the within-2x step, which builds on the selected ensemble, does not apply. The linear baseline is not compared, because its inputs are fixed by the proposal and include the budget in both runs.
+
+| Stage 3 model (2,007 test films) | Test RMSLE: with -> without budget | Test within 2x: with -> without budget |
+|---|---|---|
+| Ridge | 1.088 -> 1.123 (+0.034 [+0.017, +0.053]) | 46.6% -> 45.7% (-0.9 [-2.5, +0.6] pts) |
+| Random forest | 1.112 -> 1.178 (+0.066 [+0.044, +0.087]) | 45.7% -> 42.9% (-2.8 [-4.5, -1.0] pts) |
+| LightGBM | 1.088 -> 1.132 (+0.043 [+0.025, +0.063]) | 47.9% -> 44.1% (-3.8 [-5.5, -2.0] pts) |
+| Quantile LightGBM + CQR | 1.087 -> 1.139 (+0.052 [+0.031, +0.073]) | 48.0% -> 46.4% (-1.6 [-3.4, +0.1] pts) |
+| Final tabular model (ensemble -> LightGBM) | 1.063 -> 1.132 (+0.069 [+0.050, +0.088]) | 48.1% -> 44.1% (-4.0 [-5.8, -2.2] pts) |
 
 ## Evaluation metrics
 
-- **RMSLE:** root mean squared difference of `log1p` predicted and true nominal revenue; lower is better. Evaluation clips negative predictions to zero.
-- **Within 2x:** fraction predicted between half and twice true revenue; higher is better. It is not classification accuracy.
-- **Interval coverage:** fraction inside an interval with nominal target 80%. Width is summarized by the median upper/lower ratio.
+- **RMSLE:** root mean squared difference between `log1p` of predicted and actual nominal revenue; lower is better (negative predictions are clipped to zero).
+- **Within 2x:** share of predictions between half and twice the actual revenue; higher is better.
+- **Interval coverage:** share of actual revenues inside the 80% prediction interval; interval width is summarized by the median ratio of upper to lower bound.

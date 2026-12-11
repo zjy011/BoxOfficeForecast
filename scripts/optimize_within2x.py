@@ -19,7 +19,6 @@ import hashlib
 import importlib.metadata
 import json
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -137,7 +136,7 @@ def main():
     inputs = list(config.FEATURES.glob("*_features.csv")) + [config.FEATURES / "selected_features.json"]
     manifest = {
         "status": "running", "protocol": "proposal_chronological_70_15_15",
-        "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "commit": config.git_commit(),
         "selection_objective": "maximize tuning within_2x subject to best_RMSLE + 0.02",
         "test_labels_used_for_selection": False, "calibration_labels_used_for_selection": False,
         "input_sha256": {str(p.relative_to(ROOT)): _canonical_hash(p) for p in inputs},

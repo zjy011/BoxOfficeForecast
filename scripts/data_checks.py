@@ -34,7 +34,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "data_retrieval"))
 from build_dataset import build, load_crawl  # noqa: E402
 from src import config  # noqa: E402
-from src.features import TARGET, build_features, candidate_columns  # noqa: E402
+from src.features import build_features, candidate_columns  # noqa: E402
 from src.metrics import paired_bootstrap  # noqa: E402
 from src.models import folds_for, make_lgb_analysis, pretest, xy  # noqa: E402
 from src.schema import LIST_COLS, to_frame  # noqa: E402

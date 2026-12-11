@@ -30,9 +30,8 @@ ALPHA_LO, ALPHA_HI = 0.10, 0.90
 # grid points instead, which is faster for data of this size).
 LGB_BASE = dict(random_state=config.SEED, verbose=-1, n_jobs=1, subsample_freq=1)
 # Fixed, moderate LightGBM configuration for decisions that precede hyperparameter tuning (revenue threshold,
-# start year, feature groups, feature constants): tuning first would make those decisions depend on settings tuned
-# for a different feature set. Hyperparameters are tuned afterwards on the selected data and features, and the
-# final ablation (extension E2) re-checks the feature groups with the tuned settings.
+# start year, feature groups, final feature selection): tuning first would make those decisions depend on settings
+# tuned for a different feature set. Hyperparameters are tuned afterwards on the selected data and features.
 LGB_ANALYSIS = dict(num_leaves=31, min_child_samples=50, learning_rate=0.03, n_estimators=600, subsample=0.8,
                     colsample_bytree=0.8)
 

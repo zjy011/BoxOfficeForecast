@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]          # BoxOfficeForecast/
 
-# ---------- Experiment configuration (overridable by environment variables; used by run_experiments.py) ----------
+# ---------- Experiment configuration (overridable by environment variables) ----------
 # If BOF_RUN is non-empty, splits, features and outputs go to runs/<BOF_RUN>/; otherwise to data/ and outputs/ (main results).
 RUN = os.environ.get("BOF_RUN", "")
 TEXT_MODE = os.environ.get("BOF_TEXT", "mpnet")                    # mpnet / tfidf
@@ -70,3 +70,13 @@ N_JOBS = max(1, (os.cpu_count() or 2) - 2)           # parallel model fits durin
 # ---------- Inflation adjustment ----------
 CPI_CSV = RAW / "CPIAUCSL.csv"   # FRED CPIAUCSL: CPI-U, 1982-84=100, seasonally adjusted, monthly
 CPI_REF = "2026-10-01"           # reference month (latest CPI month before collection)
+
+
+def git_commit():
+    """Current Git commit for result manifests, or "unknown" outside a Git checkout (e.g. a ZIP download)."""
+    import subprocess
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+                                       stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"

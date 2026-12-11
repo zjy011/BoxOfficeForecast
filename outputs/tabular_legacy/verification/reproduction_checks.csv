@@ -1,6 +1,0 @@
-model,n,predictions_match,max_abs_log_prediction_delta
-lgbm_quantile_tabular,2782,True,0.0
-lgbm_tabular,2782,True,0.0
-lr_baseline,2782,True,0.0
-rf_tabular,2782,True,0.0
-ridge_tabular,2782,True,0.0

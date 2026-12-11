@@ -1,6 +1,0 @@
-model,n_calibration,calibration_coverage_in_sample
-lgbm_quantile_tabular,651,0.8003072196620584
-lgbm_tabular,651,0.8018433179723502
-lr_baseline,651,0.8003072196620584
-rf_tabular,651,0.8018433179723502
-ridge_tabular,651,0.8003072196620584

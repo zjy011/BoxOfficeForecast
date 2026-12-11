@@ -1,8 +1,8 @@
 """Train tabular models on the proposal's chronological 70/15/15 split.
 
-Run: .venv/bin/python -u scripts/optimize_tabular.py --jobs 4 --output-dir outputs/tabular_next_run
+Run: BOF_FEATURES_DIR=outputs/features_v2/features python scripts/optimize_tabular.py --jobs 4 \
+       --output-dir outputs/tabular_features_v2
 The original validation split provides separate tuning and calibration periods.
-The previous recent-holdout experiment is available via --recent-holdout.
 """
 import argparse
 import hashlib
@@ -10,7 +10,6 @@ import importlib.metadata
 import json
 import os
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -76,7 +75,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--output-dir', type=Path, required=True)
-    parser.add_argument('--recent-holdout', action='store_true', help='Re-run the previous reallocated experiment')
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('jobs must be positive')
@@ -100,9 +98,8 @@ def main():
     from sklearn.linear_model import LinearRegression, Ridge
     from src.features import feature_columns
     from src.models import LGB_BASE, cv_oof, linear_pipeline, load_feature_sets, save_search, xy
-    from src.tabular_protocol import cv_search, partitions, run_point, run_quantile
-    from src.tabular_optimization import (PROTOCOL as RECENT_PROTOCOL, recent_sets, calendar_folds, write_audit,
-                                         blend_weights, voting_factory)
+    from src.tabular_protocol import cv_search, run_point, run_quantile
+    from src.tabular_optimization import blend_weights, voting_factory
     from src.tabular_proposal import PROTOCOL, proposal_partitions, write_proposal_audit
 
     sources = ['scripts/optimize_tabular.py', 'src/tabular_optimization.py', 'src/tabular_protocol.py',
@@ -110,12 +107,11 @@ def main():
     inputs = list(config.FEATURES.glob('*_features.csv')) + [config.FEATURES / 'selected_features.json']
     def hashes(paths):
         return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
-    protocol = RECENT_PROTOCOL if args.recent_holdout else PROTOCOL
+    protocol = PROTOCOL
     manifest = {'protocol': protocol, 'status': 'running', 'jobs': args.jobs, 'seed': config.SEED,
-                'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                'commit': config.git_commit(),
                 'input_sha256': hashes(inputs), 'source_sha256': hashes([ROOT / n for n in sources]),
-                'selection_rule': ('development calendar CV only' if args.recent_holdout else
-                                   'early original validation only; late original validation reserved for calibration'),
+                'selection_rule': 'early original validation only; late original validation reserved for calibration',
                 'python': sys.version, 'inflation': config.INFLATION}
     path = out / 'manifest.json'
     path.write_text(json.dumps(manifest, indent=2) + '\n')
@@ -124,25 +120,15 @@ def main():
     start = time.perf_counter()
     try:
         original = load_feature_sets()
-        fit_options = {}
-        if args.recent_holdout:
-            sets = recent_sets(original)
-            dev, cal, _, _, _ = partitions(sets)
-            evaluation_frame = dev
-            folds = calendar_folds(dev)
-            info = write_audit(sets, dev, cal, folds)
-            extra = {'calibration_months': 24, 'cv_months': 24,
-                     'val_output_scope': 'recent reserved holdout; excludes final fit rows'}
-        else:
-            sets = original
-            plan = proposal_partitions(sets)
-            dev, tuning, _, _, calibration_start, _, _ = plan
-            evaluation_frame = pd.concat([dev, tuning], ignore_index=True)
-            folds = [(np.arange(len(dev)), np.arange(len(dev), len(evaluation_frame)))]
-            info = write_proposal_audit(sets, plan)
-            fit_options = {'calibration_start': calibration_start}
-            extra = {'calibration_start': info['calibration_start'], 'n_tuning': len(tuning),
-                     'val_output_scope': 'all original validation films', 'fit_source': 'original train only'}
+        sets = original
+        plan = proposal_partitions(sets)
+        dev, tuning, _, _, calibration_start, _, _ = plan
+        evaluation_frame = pd.concat([dev, tuning], ignore_index=True)
+        folds = [(np.arange(len(dev)), np.arange(len(dev), len(evaluation_frame)))]
+        info = write_proposal_audit(sets, plan)
+        fit_options = {'calibration_start': calibration_start}
+        extra = {'calibration_start': info['calibration_start'], 'n_tuning': len(tuning),
+                 'val_output_scope': 'all original validation films', 'fit_source': 'original train only'}
         print('Protocol:', info, flush=True)
         cols = feature_columns(dev)
         X, y = xy(evaluation_frame, cols)
@@ -183,8 +169,7 @@ def main():
         for name, p in oof.items():
             oof_frame[name] = p
         oof_frame['y_log'] = target
-        predictions_name = 'development_oof.csv' if args.recent_holdout else 'tuning_predictions.csv'
-        oof_frame.to_csv(config.ANALYSIS / predictions_name, index=False)
+        oof_frame.to_csv(config.ANALYSIS / 'tuning_predictions.csv', index=False)
         weights, blend_table = blend_weights(oof, target)
         blend_table.to_csv(config.ANALYSIS / 'search_ensemble_weights.csv', index=False)
         base_best = min(float(np.sqrt(np.mean((p - target)**2))) for p in oof.values())

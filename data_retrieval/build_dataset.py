@@ -159,9 +159,9 @@ def write_data_md(log, stats, path):
         L.append(f"| `{k}` | {v} |")
     L.append("\n## Known limitations\n")
     L.append("- Budget, revenue and credits are the TMDB values at collection time. The movie-details endpoint does not "
-             "return when a field was entered; `tmdb_crawler.py --budget-history`, `--credit-history` and "
-             "`--revenue-history` retrieve the edit histories of the budget, of cast/crew/homepage and of revenue as "
-             "partial evidence (README, extensions E6 and E7, and data checks).")
+             "return when a field was entered; `tmdb_crawler.py --budget-history` and `--revenue-history` retrieve the "
+             "edit histories of the budget (used by scripts/budget_availability.py) and of revenue (used by "
+             "scripts/data_checks.py).")
     L.append("- Revenue is worldwide gross in US dollars as recorded on TMDB. The inflation adjustment uses the US CPI of "
              "the release month, although part of the gross was earned abroad in other currencies and over several months.")
     Path(path).write_text("\n".join(L) + "\n", encoding="utf-8")

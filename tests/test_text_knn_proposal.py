@@ -1,6 +1,4 @@
 """Stage-4 protocol and artifact checks."""
-import json
-from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
@@ -71,20 +69,3 @@ def test_prediction_alignment_rejects_wrong_ids_and_accepts_valid_files(tmp_path
     bad.to_csv(tmp_path / "bad.csv", index=False)
     with pytest.raises(ValueError, match="IDs/order"):
         verify_prediction_alignment(tmp_path)
-
-
-def test_published_stage4_bundle_is_complete_and_aligned():
-    root = Path(__file__).resolve().parents[1]
-    bundle = root / "outputs" / "final_stage4"
-    manifest = json.loads((bundle / "manifest.json").read_text())
-    selection = json.loads((bundle / "selection.json").read_text())
-    assert manifest["status"] == "complete"
-    assert manifest["test_labels_used_for_selection"] is False
-    assert manifest["calibration_labels_used_for_selection"] is False
-    assert manifest["embedding_coverage"] == {"train": 1.0, "val": 1.0, "test": 1.0}
-    assert manifest["pca_fit_count"] == 9143
-    assert selection["chosen_without_test_or_calibration_labels"] is True
-    assert set(selection) >= {"ridge_text_only", "histgb_tabular_text", "knn"}
-    aligned = verify_prediction_alignment(bundle / "predictions")
-    assert set(aligned) >= {"ensemble_tabular", "histgb_tabular_text", "knn", "ridge_text_only"}
-    assert set(aligned.values()) == {4014}

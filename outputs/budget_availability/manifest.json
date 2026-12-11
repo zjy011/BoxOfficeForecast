@@ -1,0 +1,18 @@
+{
+  "script": "scripts/budget_availability.py",
+  "python": "3.13.5",
+  "feature_dir": "outputs/features_v2/features",
+  "input_sha256": {
+    "data/raw/budget_history.jsonl": "e9668ae6277f175999ab6b0f99daf997451dd73f6fa60833c7e228b4b4396bd8",
+    "data/splits/test_raw.csv": "76527d7594c69bcecec57e6d5c9b77a89921546a16d4bb2c46850cc58e1ce272",
+    "outputs/tabular_features_v2/selection.json": "90d7607d1b381ffda9f4d6987eede4ddaca605d70cf8c195857c8ede48c0a4ee",
+    "outputs/stage3_within2x/selection.json": "adc405ba27a925eed85179baf2b9aa5f553601f3ba33a8cbebfbedadaf02cead",
+    "outputs/tabular_features_v2/predictions/ensemble_tabular.csv": "0921dd28bde1dec8fc662468561b7a47aeb556b2d839d565e23eadccf8b2e31c",
+    "outputs/stage3_within2x/predictions/ensemble_within2x.csv": "6b1940babb023c2ff3071bc9f73a0cdad8a0c0f338f7bd588ffa489a4720f2c8",
+    "outputs/features_v2/features/feature_manifest.json": "fecbcdf860012f0df2be9de7d932606606a3eef88167a3e0d25014edaa102746",
+    "outputs/features_v2/features/selected_features.json": "a88fdb04f20b73ef45cb91eb2f7906d2e1e5d8c8997d570132703fc39b48334b",
+    "outputs/features_v2/features/test_features.csv": "feb29a3eadb094f1fef2c5e68fe4828414492cf52475bc481296413d66a6bff0",
+    "outputs/features_v2/features/train_features.csv": "9ee2aa3e17d86eb67eb9c19d3c14d76521fb79111c3015c7871b430c20a4b317",
+    "outputs/features_v2/features/val_features.csv": "7692e0045be80afdcc512819af706959eb76d3e07a76e189512dce71720441dd"
+  }
+}

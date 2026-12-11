@@ -1,0 +1,14 @@
+{
+  "fit_films": 9143,
+  "features": 105,
+  "within2x_strategy": {
+    "model": "lgbm_quantile_tabular",
+    "offset": -0.1,
+    "kind": "single"
+  },
+  "max_abs_log_difference_to_saved_test_predictions": {
+    "ensemble_tabular": 8.313350008393172e-13,
+    "ensemble_within2x": 0.0
+  },
+  "reproduced": true
+}

@@ -6,7 +6,7 @@ rows only; late validation calibrates 80% intervals; test is scored last.
 
 Run from the repository root::
 
-    python scripts/text_and_knn.py --jobs 4 --output-dir outputs/final_stage4
+    python scripts/text_and_knn.py --jobs 4 --output-dir outputs/stage4_features_v2
 """
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ import importlib.metadata
 import json
 import os
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -168,7 +167,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--tabular-dir", type=Path, default=ROOT / "outputs" / "tabular_proposal")
+    parser.add_argument("--tabular-dir", type=Path, default=ROOT / "outputs" / "tabular_features_v2")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
@@ -211,7 +210,7 @@ def main():
                     ROOT / "src/tabular_proposal.py", ROOT / "src/models.py", ROOT / "evaluate.py"]
     manifest = {
         "protocol": PROTOCOL, "status": "running", "jobs": args.jobs, "seed": config.SEED,
-        "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "commit": config.git_commit(),
         "input_sha256": _hashes(input_paths), "source_sha256": _hashes(source_paths),
         "tabular_handoff": str(tabular.relative_to(ROOT)), "test_labels_used_for_selection": False,
         "calibration_labels_used_for_selection": False, "python": sys.version,

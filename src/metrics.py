@@ -46,3 +46,12 @@ def paired_bootstrap(sq_a, sq_b, n_boot=2000, seed=441):
     d = np.sqrt(sq_b[idx].mean(1)) - np.sqrt(sq_a[idx].mean(1))
     return (float(np.sqrt(sq_b.mean()) - np.sqrt(sq_a.mean())), float(np.percentile(d, 2.5)),
             float(np.percentile(d, 97.5)))
+
+
+def paired_bootstrap_rate(hits_a, hits_b, n_boot=2000, seed=441):
+    """Same as paired_bootstrap, for the difference in a hit rate (e.g. within-2x accuracy)."""
+    hits_a, hits_b = np.asarray(hits_a, float), np.asarray(hits_b, float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(hits_a), size=(n_boot, len(hits_a)))
+    d = hits_b[idx].mean(1) - hits_a[idx].mean(1)
+    return float(hits_b.mean() - hits_a.mean()), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))

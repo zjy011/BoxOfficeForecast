@@ -1,0 +1,28 @@
+{
+  "protocol": "proposal_chronological_70_15_15",
+  "status": "complete",
+  "jobs": 6,
+  "seed": 441,
+  "commit": "75d9505ad29551c1db7ae5533afe4ca30d49d184",
+  "input_sha256": {
+    "outputs/budget_free/features/test_features.csv": "feb29a3eadb094f1fef2c5e68fe4828414492cf52475bc481296413d66a6bff0",
+    "outputs/budget_free/features/val_features.csv": "7692e0045be80afdcc512819af706959eb76d3e07a76e189512dce71720441dd",
+    "outputs/budget_free/features/train_features.csv": "9ee2aa3e17d86eb67eb9c19d3c14d76521fb79111c3015c7871b430c20a4b317",
+    "outputs/budget_free/features/selected_features.json": "03ea4cfaed629c97343f6ea3ec1c5bf159cb59e1073d876608e4ae2e87e15a43"
+  },
+  "source_sha256": {
+    "scripts/optimize_tabular.py": "f3c33c9bc43de01666d77061f5e0e1bcb5a5b28fdc561bf542713440d85d78aa",
+    "src/tabular_optimization.py": "02d00f8b2ba5b42ec87eb2d67c8ce11cfc164fdd2418f022ea567032c4b80443",
+    "src/tabular_protocol.py": "197c03debc0d0eddb22089b4d45e202b95aa00dd7ad88e33172c35e30b58f2ad",
+    "src/tabular_proposal.py": "9e3b47e9a991a49da1b2d7b1d151bb9563fb52f2db91d105a80e7f27bb7c7cfd",
+    "src/models.py": "c52b7ebccd09b23b6645af429738512641abeb33759eb6f1c5619f60dd4d011f",
+    "src/features.py": "7ac4fca05e5bf2f2ca3895f411ed4faee98e1204276e633d0a629d342f352243",
+    "src/config.py": "027a4b5e40c645c135dc659e96df37624241d6d204f462e88e7cfb368ee7e7d1",
+    "src/metrics.py": "33abcb864289d0ed346b6f94f986b79b2e399672a5ce26478e48739a7b927cc7",
+    "evaluate.py": "1167fb79ba916c576c89bfb8ee56cc3ac5ecf2dbc2e06c6cc646fcc04a10ba7e"
+  },
+  "selection_rule": "early original validation only; late original validation reserved for calibration",
+  "python": "3.13.5 (main, Jun 11 2025, 15:36:57) [Clang 17.0.0 (clang-1700.0.13.3)]",
+  "inflation": true,
+  "elapsed_seconds": 147.1188900830457
+}

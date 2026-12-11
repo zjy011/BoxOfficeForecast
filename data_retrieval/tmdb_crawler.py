@@ -5,12 +5,10 @@ Modes:
      /movie/{id}?append_to_response=credits,keywords,external_ids,release_dates for every film; each result is appended
      with its collection time to a JSONL file, so crawling can be interrupted and resumed;
   2. --budget-history: /movie/{id}/changes for every test film with a budget, to check whether the budget was entered
-     before release (extension E6);
-  3. --credit-history N: /movie/{id}/changes of the cast, crew and homepage fields for a random sample of N test films,
-     to check whether these collection-time values existed before release (extension E7);
-  4. --stop-rule-check N: re-crawl N randomly chosen months without the per-month stop rule, to estimate how many films
+     before release (scripts/budget_availability.py);
+  3. --stop-rule-check N: re-crawl N randomly chosen months without the per-month stop rule, to estimate how many films
      with revenue the stop rule missed (README, "Data checks");
-  5. --revenue-history N: /movie/{id}/changes of the revenue field during the first 540 days after release for a
+  4. --revenue-history N: /movie/{id}/changes of the revenue field during the first 540 days after release for a
      random sample of N validation films, to check how much revenue still changes after RUN_COMPLETE_DAYS
      (README, "Data checks"; validation films are used so that the check does not look at the test set).
 
@@ -18,11 +16,10 @@ Usage (put the token in .env at the project root as TMDB_API_TOKEN=..., or set T
     python data_retrieval/tmdb_crawler.py --start-year 1980 --end-year 2026
     python data_retrieval/tmdb_crawler.py --months 2023-01            # crawl only the given months (trial run)
     python data_retrieval/tmdb_crawler.py --budget-history
-    python data_retrieval/tmdb_crawler.py --credit-history 300
     python data_retrieval/tmdb_crawler.py --stop-rule-check 12
     python data_retrieval/tmdb_crawler.py --revenue-history 300
 
-This project's data were collected with this script on 2026-11-17; offline tests are in tests/test_crawler_offline.py.
+This project's data were collected with this script on 2026-11-17.
 """
 import argparse
 import datetime as dt
@@ -219,7 +216,7 @@ def budget_history(client, films, out_path, days_before=365, days_after=365, wor
     films: [(tmdb_id, release_date 'YYYY-MM-DD', current budget)]. For each film, query all budget edits in
       - the pre-release window [release - days_before, release - 1], and
       - the post-release window [release, release + days_after].
-    Writes one JSON line per film; classification is done in scripts/extensions.py (E6).
+    Writes one JSON line per film; classification is done in scripts/budget_availability.py.
     """
     done = set()
     if Path(out_path).exists():
@@ -265,41 +262,6 @@ def revenue_history(client, films, out_path, days_after=540, workers=16):
                 print(f"revenue history: {k}/{len(todo)}", flush=True)
 
 
-CREDIT_KEYS = ["cast", "crew", "homepage"]
-
-
-def credit_history(client, films, out_path, days_before=365, days_after=365, workers=16):
-    """Count edits of cast, crew and homepage before and after release (extension E7).
-
-    films: [(tmdb_id, release_date)]. Writes one JSON line per film with, for each key, the number of
-    "added" / "deleted" / "updated" edits in the pre- and post-release windows (values are not stored)."""
-    done = set()
-    if Path(out_path).exists():
-        done = {json.loads(line)["id"] for line in open(out_path, encoding="utf-8")}
-    todo = [f for f in films if f[0] not in done]
-
-    def count(changes):
-        out = {}
-        for k, items in changes.items():
-            for _, action, _ in items:
-                out[f"{k}_{action}"] = out.get(f"{k}_{action}", 0) + 1
-        return out
-
-    def one(f):
-        mid, rd = f
-        (a, b), (c, d) = _windows(rd, days_before, days_after)
-        return {"id": mid, "release_date": rd,
-                "pre": count(_field_changes(client, mid, a, b, CREDIT_KEYS)),
-                "post": count(_field_changes(client, mid, c, d, CREDIT_KEYS))}
-
-    with open(out_path, "a", encoding="utf-8") as fout, ThreadPoolExecutor(max_workers=workers) as ex:
-        for k, rec in enumerate(ex.map(one, todo), 1):
-            fout.write(json.dumps(rec) + "\n")
-            if k % 50 == 0:
-                fout.flush()
-                print(f"credit history: {k}/{len(todo)}", flush=True)
-
-
 def load_dotenv(path=config.ROOT / ".env"):
     """Read .env at the project root (one KEY=VALUE per line) without overriding existing environment variables. .env is in .gitignore."""
     if Path(path).exists():
@@ -317,23 +279,17 @@ def main():
     ap.add_argument("--max-pages", type=int, default=20)
     ap.add_argument("--months", default="", help="crawl only these months, comma-separated, e.g. 2023-01,2023-02 (trial run)")
     ap.add_argument("--budget-history", action="store_true")
-    ap.add_argument("--credit-history", type=int, default=0, metavar="N")
     ap.add_argument("--stop-rule-check", type=int, default=0, metavar="N")
     ap.add_argument("--revenue-history", type=int, default=0, metavar="N")
     args = ap.parse_args()
     load_dotenv()
     client = TMDBClient(os.environ.get("TMDB_API_TOKEN"), os.environ.get("TMDB_API_KEY"))
-    if args.budget_history or args.credit_history:
+    if args.budget_history:
         import pandas as pd
         te = pd.read_csv(config.SPLITS / "test_raw.csv", usecols=["tmdb_id", "release_date", "budget_nominal"])
-        if args.budget_history:
-            t = te[te["budget_nominal"].notna()]
-            films = [(int(r.tmdb_id), str(r.release_date)[:10], float(r.budget_nominal)) for r in t.itertuples()]
-            budget_history(client, films, config.RAW / "budget_history.jsonl")
-        if args.credit_history:
-            t = te.sample(n=min(args.credit_history, len(te)), random_state=config.SEED)
-            films = [(int(r.tmdb_id), str(r.release_date)[:10]) for r in t.itertuples()]
-            credit_history(client, films, config.RAW / "credit_history.jsonl")
+        t = te[te["budget_nominal"].notna()]
+        films = [(int(r.tmdb_id), str(r.release_date)[:10], float(r.budget_nominal)) for r in t.itertuples()]
+        budget_history(client, films, config.RAW / "budget_history.jsonl")
     elif args.revenue_history:
         import pandas as pd
         va = pd.read_csv(config.SPLITS / "val_raw.csv", usecols=["tmdb_id", "release_date", "revenue_nominal"])

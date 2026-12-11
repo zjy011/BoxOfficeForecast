@@ -1,7 +1,0 @@
-{
-  "group": "tabular",
-  "interval": "split-conformal (val)",
-  "params": {},
-  "n_features": 24,
-  "conformal_q_log": 1.6240066307285979
-}
